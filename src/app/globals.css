@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Tokens ───────────────────────── */
+
+@theme {
+  --color-ink: #0c0b0a;
+  --color-ink-2: #141210;
+  --color-ink-3: #1e1b18;
+  --color-bone: #ece5d8;
+  --color-bone-2: #ddd3c2;
+  --color-ember: #e58f5b;
+  --color-ember-2: #f3b88b;
+  --color-dusk: #7b6ca6;
+  --color-sage: #8fa08a;
+  --color-gold: #d9b26a;
+  --color-tide: #5f8f9a;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Tone-aware colours. These follow the section in view (see ScrollDirector). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-m1: var(--m1);
+  --color-m2: var(--m2);
+  --color-m3: var(--m3);
+}
+
+/* Registered so they can transition smoothly. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0c0b0a; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #ece5d8; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #9a9286; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: rgba(236, 229, 216, 0.14); }
+@property --m1 { syntax: "<color>"; inherits: true; initial-value: #f0a46e; }
+@property --m2 { syntax: "<color>"; inherits: true; initial-value: #7b5fa0; }
+@property --m3 { syntax: "<color>"; inherits: true; initial-value: #1c1320; }
+
+:root {
+  --bg: #0c0b0a;
+  --fg: #ece5d8;
+  --muted: #9a9286;
+  --line: rgba(236, 229, 216, 0.14);
+  --m1: #f0a46e;
+  --m2: #7b5fa0;
+  --m3: #1c1320;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+  transition: --m1 1.6s var(--ease-out-expo), --m2 1.6s var(--ease-out-expo), --m3 1.6s var(--ease-out-expo);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition:
+    --bg 0.9s var(--ease-out-expo),
+    --fg 0.9s var(--ease-out-expo),
+    --muted 0.9s var(--ease-out-expo),
+    --line 0.9s var(--ease-out-expo);
+}
+
+body[data-tone="light"] {
+  --bg: #ece5d8;
+  --fg: #15120f;
+  --muted: #6c6459;
+  --line: rgba(21, 18, 15, 0.14);
+}
+
+::selection {
+  background: var(--color-ember);
+  color: var(--color-ink);
+}
+
+/* ───────────────────────── Grain ───────────────────────── */
+
+.grain-overlay {
+  position: fixed;
+  inset: -120px;
+  z-index: 90;
+  pointer-events: none;
+  background-image: var(--noise);
+  opacity: 0.075;
+  animation: grain 0.9s steps(5) infinite;
+  will-change: transform;
+}
+
+body[data-tone="light"] .grain-overlay {
+  opacity: 0.11;
+}
+
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-48px, 32px, 0); }
+  40% { transform: translate3d(36px, -60px, 0); }
+  60% { transform: translate3d(-70px, -24px, 0); }
+  80% { transform: translate3d(58px, 64px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@layer components {
+/* A static grain layer for cards and gradients */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--noise);
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ───────────────────────── Type ───────────────────────── */
+
+.container-x {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-ember);
+  box-shadow: 0 0 12px var(--color-ember);
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+.display em,
+.serif-em {
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+}
+
+.lede {
+  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line-mask > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Rolling link label: two stacked copies, swap on hover */
+.roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.roll > span {
+  display: block;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+.roll > span:last-child {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+.group:hover .roll > span:first-child,
+.roll:hover > span:first-child {
+  transform: translateY(-100%);
+}
+.group:hover .roll > span:last-child,
+.roll:hover > span:last-child {
+  transform: translateY(0);
+}
+}
+
+/* Hero start state, animated in by Hero.tsx once the intro lifts */
+.hero-line > span { transform: translateY(115%); }
+.hero-reveal { opacity: 0; transform: translateY(24px); }
+.hero-aura { opacity: 0; transform: scale(1.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line > span,
+  .hero-reveal,
+  .hero-aura { opacity: 1; transform: none; }
+}
+
+/* ───────────────────────── Cursor ───────────────────────── */
+
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text !important;
+}
+
+/* ───────────────────────── Intro / Lenis ───────────────────────── */
+
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ───────────────────────── Bits ───────────────────────── */
+
+@layer components {
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain-overlay {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
