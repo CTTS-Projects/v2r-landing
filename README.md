@@ -57,18 +57,18 @@ White first, then ten blues from light to dark. The tokens are at the top of [`s
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `ice` | `#E0E2ED` | Soft panels |
-| `powder` | `#CCD4E2` | Text on deep blue |
-| `sky` | `#A5B9CF` | Accents on deep blue |
-| `azure` | `#6B8FB3` | Illustration |
-| `cornflower` | `#436CA3` | Accent words, icons, line work |
-| `cobalt` | `#093680` | Buttons and links |
-| `sapphire` | `#032567` | The logo, deep panels, button hover |
-| `royal` | `#021C4C` | Shadow in illustration |
-| `navy` | `#06162F` | The footer |
-| `midnight` | `#0B121C` | Text |
+| `ice` | `#E3EBFD` | Soft panels |
+| `powder` | `#C8D9FA` | Text on deep blue |
+| `sky` | `#97BBF7` | Accents on deep blue |
+| `azure` | `#4F8DF2` | Illustration |
+| `cornflower` | `#1B5EE6` | Accent words, icons, line work |
+| `cobalt` | `#0a41c9` | Buttons and links |
+| `sapphire` | `#04278f` | The logo, deep panels, button hover |
+| `royal` | `#031A66` | Shadow in illustration |
+| `navy` | `#040F3B` | The footer |
+| `midnight` | `#080E22` | Text |
 
-`mist` (`#F4F6FA`) is a half-strength ice for large quiet areas. Small text is midnight on anything from white to azure, and white on anything from cornflower down.
+`mist` (`#F4F7FF`) is a half-strength ice for large quiet areas. Small text is midnight on anything from white to azure, and white on anything from cornflower down.
 
 Deep panels (the portal world, the transformation side of the comparison, the cards that follow the cursor, the footer) carry `.theme-dark`, which flips their text and surfaces to white. Reusable classes: `.glass` (white card with a fine edge), `.glass-blur` (adds backdrop blur, for cards over imagery), `.grain-panel` (white speckle for deep panels), `.photo-grade` (pulls a photo into the palette until it's hovered), `.btn-primary` (solid cobalt, no glow), `.btn-glass`, `.chip`, `.eyebrow`, `.text-gradient` and `.text-vision` (follows the visitor's vision colours). Type is Geist (bold, tight headings) with Geist Mono for labels.
 

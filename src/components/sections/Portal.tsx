@@ -191,7 +191,7 @@ export function Portal() {
               </g>
             </g>
           </svg>
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgb(6_22_47/.7)_100%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgb(4_15_59/.7)_100%)]" />
 
           <div className="p-copy theme-dark container-x absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-6 pb-[clamp(2.5rem,9vh,6rem)] text-fg">
             <h2 className="display max-w-[17ch] text-[clamp(2.3rem,5.6vw,5.8rem)]">

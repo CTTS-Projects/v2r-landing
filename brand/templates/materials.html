@@ -134,7 +134,7 @@
     cuts.append(r);
   }
   // Speed lines: the same cuts, let loose, running down the palette
-  const RAMP = ["#ccd4e2", "#a5b9cf", "#6b8fb3", "#436ca3", "#093680", "#032567", "#021c4c"];
+  const RAMP = ["#c8d9fa", "#97bbf7", "#4f8df2", "#1b5ee6", "#0a41c9", "#04278f", "#031a66"];
   for (let k = 0; k < 13; k++) {
     const r = document.createElementNS(NS, "rect"), t = k / 12, x = 952 * (1 - t) ** 1.7 * 0.72;
     for (const [a, v] of Object.entries({ x, width: 952 - x, y: k * 19.5, height: 1.5 + t * 13, fill: RAMP[Math.min(6, Math.floor(t * 7))] })) r.setAttribute(a, v);

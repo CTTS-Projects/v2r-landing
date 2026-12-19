@@ -34,8 +34,8 @@ export function Cursor() {
     const apply = () => {
       gsap.to(circle.current, {
         scale: scaleFor(mode),
-        backgroundColor: mode === "label" ? "rgba(9,54,128,0.94)" : "rgba(9,54,128,0)",
-        borderColor: mode === "label" ? "rgba(9,54,128,0)" : "rgba(9,54,128,0.45)",
+        backgroundColor: mode === "label" ? "rgba(10,65,201,0.94)" : "rgba(10,65,201,0)",
+        borderColor: mode === "label" ? "rgba(10,65,201,0)" : "rgba(10,65,201,0.45)",
         duration: 0.45,
         ease: "expo.out",
         overwrite: "auto",

@@ -131,7 +131,7 @@ export function Nav() {
       <div
         id="mobile-menu"
         ref={menu}
-        className="fixed inset-0 z-40 hidden flex-col justify-between bg-bg bg-[radial-gradient(80%_50%_at_100%_0%,rgb(165_185_207/.16),transparent_70%),radial-gradient(70%_50%_at_0%_100%,rgb(255_255_255/.12),transparent_70%)] px-[var(--gutter)] pb-10 pt-28 text-fg lg:hidden"
+        className="fixed inset-0 z-40 hidden flex-col justify-between bg-bg bg-[radial-gradient(80%_50%_at_100%_0%,rgb(151_187_247/.16),transparent_70%),radial-gradient(70%_50%_at_0%_100%,rgb(255_255_255/.12),transparent_70%)] px-[var(--gutter)] pb-10 pt-28 text-fg lg:hidden"
         style={{ clipPath: "inset(0% 0% 100% 0%)" }}
       >
         <nav aria-label="Mobile" className="flex flex-col gap-3">

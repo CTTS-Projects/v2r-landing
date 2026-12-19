@@ -7,17 +7,17 @@
    Wrap a deep panel in .theme-dark to flip its text and surfaces to white. */
 
 @theme {
-  --color-mist: #f4f6fa;
-  --color-ice: #e0e2ed;
-  --color-powder: #ccd4e2;
-  --color-sky: #a5b9cf;
-  --color-azure: #6b8fb3;
-  --color-cornflower: #436ca3;
-  --color-cobalt: #093680;
-  --color-sapphire: #032567;
-  --color-royal: #021c4c;
-  --color-navy: #06162f;
-  --color-midnight: #0b121c;
+  --color-mist: #f4f7ff;
+  --color-ice: #e3ebfd;
+  --color-powder: #c8d9fa;
+  --color-sky: #97bbf7;
+  --color-azure: #4f8df2;
+  --color-cornflower: #1b5ee6;
+  --color-cobalt: #0a41c9;
+  --color-sapphire: #04278f;
+  --color-royal: #031a66;
+  --color-navy: #040f3b;
+  --color-midnight: #080e22;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
@@ -37,26 +37,26 @@
 }
 
 /* Vision colours (set from the hero prompt) are registered so they can transition. */
-@property --m1 { syntax: "<color>"; inherits: true; initial-value: #a5b9cf; }
-@property --m2 { syntax: "<color>"; inherits: true; initial-value: #436ca3; }
-@property --m3 { syntax: "<color>"; inherits: true; initial-value: #021c4c; }
+@property --m1 { syntax: "<color>"; inherits: true; initial-value: #97bbf7; }
+@property --m2 { syntax: "<color>"; inherits: true; initial-value: #1b5ee6; }
+@property --m3 { syntax: "<color>"; inherits: true; initial-value: #031a66; }
 
 :root {
   --bg: #ffffff;
-  --fg: #0b121c;
-  --muted: #414e64;
-  --line: rgb(11 18 28 / 0.14);
-  --tint: rgb(9 54 128 / 0.045);
+  --fg: #080e22;
+  --muted: #3b4768;
+  --line: rgb(8 14 34 / 0.14);
+  --tint: rgb(10 65 201 / 0.045);
   --glass-a: #ffffff;
-  --glass-b: rgb(252 253 254 / 0.97);
-  --glass-c: rgb(244 246 250 / 0.95);
-  --glass-border: rgb(11 18 28 / 0.13);
-  --glass-edge: linear-gradient(140deg, transparent 55%, rgb(9 54 128 / 0.5));
-  --glass-shadow: 0 1px 1px rgb(11 18 28 / 0.05), 0 18px 40px -28px rgb(11 18 28 / 0.35);
-  --grad: linear-gradient(95deg, #093680 0%, #436ca3 78%);
-  --m1: #a5b9cf;
-  --m2: #436ca3;
-  --m3: #021c4c;
+  --glass-b: rgb(252 253 255 / 0.97);
+  --glass-c: rgb(244 247 255 / 0.95);
+  --glass-border: rgb(8 14 34 / 0.13);
+  --glass-edge: linear-gradient(140deg, transparent 55%, rgb(10 65 201 / 0.5));
+  --glass-shadow: 0 1px 1px rgb(8 14 34 / 0.05), 0 18px 40px -28px rgb(8 14 34 / 0.35);
+  --grad: linear-gradient(95deg, #0a41c9 0%, #1b5ee6 78%);
+  --m1: #97bbf7;
+  --m2: #1b5ee6;
+  --m3: #031a66;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.09 0 0 0 0 0.18 0 0 0 2.2 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -68,16 +68,16 @@
 /* A blue panel inside the white page: white type and the darker glass. */
 .theme-dark {
   --fg: #ffffff;
-  --muted: #ccd4e2;
+  --muted: #c8d9fa;
   --line: rgb(255 255 255 / 0.2);
   --tint: rgb(255 255 255 / 0.08);
-  --glass-a: rgb(224 226 237 / 0.12);
-  --glass-b: rgb(9 54 128 / 0.34);
-  --glass-c: rgb(6 22 47 / 0.55);
-  --glass-border: rgb(165 185 207 / 0.18);
-  --glass-edge: linear-gradient(140deg, rgb(255 255 255 / 0.55), rgb(165 185 207 / 0.12) 26%, transparent 50%, rgb(9 54 128 / 0.18) 74%, rgb(165 185 207 / 0.42));
-  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 30px 80px -30px rgb(6 22 47 / 0.6);
-  --grad: linear-gradient(95deg, #ffffff 0%, #a5b9cf 100%);
+  --glass-a: rgb(227 235 253 / 0.12);
+  --glass-b: rgb(10 65 201 / 0.34);
+  --glass-c: rgb(4 15 59 / 0.55);
+  --glass-border: rgb(151 187 247 / 0.18);
+  --glass-edge: linear-gradient(140deg, rgb(255 255 255 / 0.55), rgb(151 187 247 / 0.12) 26%, transparent 50%, rgb(10 65 201 / 0.18) 74%, rgb(151 187 247 / 0.42));
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 30px 80px -30px rgb(4 15 59 / 0.6);
+  --grad: linear-gradient(95deg, #ffffff 0%, #97bbf7 100%);
   color: var(--fg);
 }
 
@@ -111,8 +111,8 @@ main {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(110% 70% at 50% -10%, #f1f3f8 0%, transparent 62%),
-    radial-gradient(90% 60% at 50% 115%, #f1f3f8 0%, transparent 60%),
+    radial-gradient(110% 70% at 50% -10%, #eff4ff 0%, transparent 62%),
+    radial-gradient(90% 60% at 50% 115%, #eff4ff 0%, transparent 60%),
     var(--bg);
 }
 .atm {
@@ -126,20 +126,20 @@ main {
 .atm-a {
   left: -26vmax;
   top: -30vmax;
-  background: radial-gradient(closest-side, rgb(67 108 163 / 0.05), rgb(67 108 163 / 0.018) 52%, transparent);
+  background: radial-gradient(closest-side, rgb(27 94 230 / 0.05), rgb(27 94 230 / 0.018) 52%, transparent);
   animation: drift-a 38s ease-in-out infinite alternate;
 }
 .atm-b {
   right: -30vmax;
   top: 8vh;
-  background: radial-gradient(closest-side, rgb(9 54 128 / 0.035), rgb(165 185 207 / 0.02) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(10 65 201 / 0.035), rgb(151 187 247 / 0.02) 55%, transparent);
   animation: drift-b 46s ease-in-out infinite alternate;
   opacity: 0.55;
 }
 .atm-c {
   left: 10vw;
   bottom: -46vmax;
-  background: radial-gradient(closest-side, rgb(165 185 207 / 0.09), rgb(165 185 207 / 0.03) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(151 187 247 / 0.09), rgb(151 187 247 / 0.03) 55%, transparent);
   animation: drift-c 52s ease-in-out infinite alternate;
   opacity: 0.4;
 }
@@ -183,7 +183,7 @@ body[data-tone="white"] .atm-c { opacity: 1; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--color-cornflower);
+  background: color-mix(in oklab, var(--color-cornflower) 42%, #808080); /* softer than the accent, so skin doesn't turn neon */
   mix-blend-mode: color;
   opacity: 0.82;
   transition: opacity 0.7s var(--ease-out-expo);
@@ -281,12 +281,12 @@ body[data-tone="white"] .atm-c { opacity: 1; }
     border: 1px solid var(--line);
   }
   .btn-glass:hover {
-    border-color: rgb(9 54 128 / 0.45);
-    background: rgb(9 54 128 / 0.08);
+    border-color: rgb(10 65 201 / 0.45);
+    background: rgb(10 65 201 / 0.08);
   }
   .theme-dark .btn-glass:hover {
-    border-color: rgb(165 185 207 / 0.6);
-    background: rgb(165 185 207 / 0.12);
+    border-color: rgb(151 187 247 / 0.6);
+    background: rgb(151 187 247 / 0.12);
   }
 
   /* Small selectable pill: suggestions, roles, focus areas. */
@@ -307,7 +307,7 @@ body[data-tone="white"] .atm-c { opacity: 1; }
   }
   .chip:hover {
     color: var(--fg);
-    border-color: rgb(9 54 128 / 0.4);
+    border-color: rgb(10 65 201 / 0.4);
   }
   .chip-on {
     color: #ffffff;

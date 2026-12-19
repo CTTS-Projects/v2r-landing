@@ -33,16 +33,16 @@ export const DESCRIPTOR = {
 
 /** The V2R blues, light to dark. globals.css holds the same values as --color-* tokens. */
 export const BLUES = {
-  ice: "#E0E2ED",
-  powder: "#CCD4E2",
-  sky: "#A5B9CF",
-  azure: "#6B8FB3",
-  cornflower: "#436CA3",
-  cobalt: "#093680",
-  sapphire: "#032567",
-  royal: "#021C4C",
-  navy: "#06162F",
-  midnight: "#0B121C",
+  ice: "#E3EBFD",
+  powder: "#C8D9FA",
+  sky: "#97BBF7",
+  azure: "#4F8DF2",
+  cornflower: "#1B5EE6",
+  cobalt: "#0a41c9",
+  sapphire: "#04278f",
+  royal: "#031A66",
+  navy: "#040F3B",
+  midnight: "#080E22",
 } as const;
 
 export const palette = [

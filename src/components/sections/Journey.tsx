@@ -150,7 +150,7 @@ export function Journey() {
       // Three passes: light-blue body, cobalt accents, and a few deep-blue sparks.
       const SPARK = Math.round(ACC * 0.25);
       for (let pass = 0; pass < 3; pass++) {
-        ctx.fillStyle = pass === 0 ? "#6b8fb3" : pass === 1 ? "#093680" : "#032567";
+        ctx.fillStyle = pass === 0 ? "#4f8df2" : pass === 1 ? "#0a41c9" : "#04278f";
         const from = pass === 0 ? ACC : pass === 1 ? SPARK : 0;
         const to = pass === 0 ? N : pass === 1 ? ACC : SPARK;
         for (let i = from; i < to; i++) {

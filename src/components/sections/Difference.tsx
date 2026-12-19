@@ -111,7 +111,7 @@ export function Difference() {
           </div>
           {/* Transformation */}
           <div
-            className="theme-dark grain-panel absolute inset-0 bg-[radial-gradient(90%_120%_at_100%_0%,rgb(9_54_128/.9),transparent_62%),linear-gradient(135deg,#032567,#021c4c)] pb-2 pt-6 shadow-[inset_1px_0_0_rgb(224_226_237/.35)] md:pt-8"
+            className="theme-dark grain-panel absolute inset-0 bg-[radial-gradient(90%_120%_at_100%_0%,rgb(10_65_201/.9),transparent_62%),linear-gradient(135deg,#04278f,#031a66)] pb-2 pt-6 shadow-[inset_1px_0_0_rgb(227_235_253/.35)] md:pt-8"
             style={{ clipPath: `inset(0 0 0 ${pos}%)` }}
           >
             <p className="label px-5 pb-5 text-right text-powder/80 md:px-12">Transformation</p>

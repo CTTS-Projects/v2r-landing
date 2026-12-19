@@ -72,7 +72,7 @@ void main(){
   float inStrap = step(-1., y) * smoothstep(.088, .084, s);
   float seam = smoothstep(.004, .0, abs(s - .058));
   float sheen = pow(max(dot(reflect(-normalize(vec3(-.5, .75, .6)), n), v), 0.), 24.);
-  vec3 strap = mix(vec3(.008, .11, .298), vec3(.1, .3, .58), smoothstep(.9, .2, shade) * .55 + seam * .6) + sheen * .5; // same blues as the visor, in either theme
+  vec3 strap = mix(vec3(.012, .102, .4), vec3(.106, .369, .902), smoothstep(.9, .2, shade) * .55 + seam * .6) + sheen * .5; // same blues as the visor, in either theme
   col = mix(col, strap, inStrap);
 
   // Scan lines: one builds the figure on load, one passes each time a vision is sent.

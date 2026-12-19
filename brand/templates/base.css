@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=block");
-:root { --ice: #e0e2ed; --powder: #ccd4e2; --sky: #a5b9cf; --azure: #6b8fb3; --cornflower: #436ca3; --cobalt: #093680; --sapphire: #032567; --royal: #021c4c; --navy: #06162f; --midnight: #0b121c; --muted: #414e64; }
+:root { --ice: #e3ebfd; --powder: #c8d9fa; --sky: #97bbf7; --azure: #4f8df2; --cornflower: #1b5ee6; --cobalt: #0a41c9; --sapphire: #04278f; --royal: #031a66; --navy: #040f3b; --midnight: #080e22; --muted: #3b4768; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--powder); font-family: Geist, sans-serif; color: var(--midnight); -webkit-font-smoothing: antialiased; }
 .ab { position: relative; overflow: hidden; background: #fff; color: var(--midnight); margin: 40px; isolation: isolate; }

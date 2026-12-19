@@ -148,7 +148,7 @@ export function Future() {
                     {/* Glass sheen and inner edge */}
                     <div
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(115deg,rgb(255_255_255/.16)_0%,transparent_26%)] shadow-[inset_0_0_0_1px_rgb(224_226_237/.14),inset_0_-80px_80px_-50px_rgb(6_22_47/.85)]"
+                      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(115deg,rgb(255_255_255/.16)_0%,transparent_26%)] shadow-[inset_0_0_0_1px_rgb(227_235_253/.14),inset_0_-80px_80px_-50px_rgb(4_15_59/.85)]"
                     />
                     <span className="absolute left-3 top-3 rounded-full border border-white/30 bg-navy/45 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.12em] text-white backdrop-blur-md">
                       0{i + 1}
