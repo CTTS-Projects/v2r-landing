@@ -1,43 +1,28 @@
 "use server";
 
-export type WaitlistState = { status: "idle" | "ok" | "error"; message: string };
+import { checkDetails, clean, type WaitlistResult } from "@/lib/waitlist";
+import { readPhone, saveSignUp } from "@/lib/waitlist-server";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Waitlist sign-up. Where it's saved is decided in lib/waitlist-server.ts. */
+export async function joinWaitlist(form: FormData): Promise<WaitlistResult> {
+  const name = clean(form.get("name"));
+  const email = clean(form.get("email")).toLowerCase();
+  const number = clean(form.get("phone"));
 
-/**
- * Waitlist sign-up. Set WAITLIST_WEBHOOK_URL (e.g. a Zapier/Make/Slack hook, or your
- * CRM's intake endpoint) to forward submissions as JSON. Without it, submissions are
- * only logged on the server, which is fine for local development but not production.
- */
-export async function joinWaitlist(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const role = String(form.get("role") ?? "Individual").slice(0, 40);
-  const vision = String(form.get("vision") ?? "").slice(0, 140);
-  const trap = String(form.get("company_site") ?? "");
+  // Hidden field that people never see. Anything in it came from a bot.
+  if (form.get("company_site")) return { ok: true, email, phone: number };
 
-  if (trap) return { status: "ok", message: "You’re on the list." }; // bot honeypot
-  if (!EMAIL.test(email) || email.length > 200) {
-    return { status: "error", message: "That email doesn’t look quite right." };
-  }
+  const errors = checkDetails({ name, email, phone: number });
+  const phone = readPhone(number, clean(form.get("country")));
+  if (!errors.phone && !phone) errors.phone = "Please check the number and the country code.";
+  if (!phone || Object.keys(errors).length) return { ok: false, errors };
 
-  const payload = { email, role, vision, at: new Date().toISOString() };
-  const hook = process.env.WAITLIST_WEBHOOK_URL;
   try {
-    if (hook) {
-      const res = await fetch(hook, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
-    } else {
-      console.info("[waitlist]", payload);
-    }
+    await saveSignUp({ name, email, ...phone, at: new Date().toISOString() });
   } catch (err) {
-    console.error("[waitlist] failed", err);
-    return { status: "error", message: "Something went wrong on our side. Please try again." };
+    // The reason only. Never log the visitor's details.
+    console.error("[waitlist] not saved:", err instanceof Error ? err.message : "unknown error");
+    return { ok: false, errors: {}, message: "We couldn’t save your details just now. Please try again in a moment." };
   }
-
-  return { status: "ok", message: "You’re on the list." };
+  return { ok: true, email, phone: phone.phone };
 }

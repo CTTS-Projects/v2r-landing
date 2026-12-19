@@ -259,7 +259,8 @@ body[data-tone="white"] .atm-c { opacity: 1; }
   .btn:active {
     transform: scale(0.97);
   }
-  .btn:disabled {
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
     opacity: 0.6;
     pointer-events: none;
   }
@@ -289,7 +290,7 @@ body[data-tone="white"] .atm-c { opacity: 1; }
     background: rgb(151 187 247 / 0.12);
   }
 
-  /* Small selectable pill: suggestions, roles, focus areas. */
+  /* Small selectable pill: suggestions and focus areas. */
   .chip {
     display: inline-flex;
     align-items: center;
@@ -316,6 +317,88 @@ body[data-tone="white"] .atm-c { opacity: 1; }
   }
   .chip-on:hover {
     color: #ffffff;
+  }
+
+  /* ───────────────────────── Waitlist form ───────────────────────── */
+
+  .wl-field {
+    --glass-border: rgb(8 14 34 / 0.24);
+    display: flex;
+    height: 4.75rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    border-radius: 22px;
+    padding-inline: 1.25rem;
+    transition: border-color 0.3s;
+  }
+  .wl-field:hover {
+    border-color: rgb(10 65 201 / 0.5);
+  }
+  .wl-field:focus-within {
+    border-color: var(--color-cobalt);
+    outline: 1px solid var(--color-cobalt);
+  }
+  .wl-field.is-wrong {
+    --glass-edge: none;
+    border-color: #c8243f;
+  }
+  .wl-field.is-wrong:focus-within {
+    outline-color: #c8243f;
+  }
+  .wl-field label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
+  }
+  /* 16px or more, so iPhones don't zoom the page when a field is tapped. */
+  .wl-input {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 auto;
+    background: transparent;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  .wl-field > .wl-input {
+    flex: none;
+  }
+  /* The browser's yellow or grey autofill tint would cover the glass. */
+  .wl-input:autofill {
+    -webkit-text-fill-color: var(--fg);
+    transition: background-color 99999s;
+  }
+  /* A short "NG +234" on show, with the real country list lying invisibly over it. */
+  .wl-code {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.45rem;
+    border-right: 1px solid var(--line);
+    padding-right: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wl-code select {
+    position: absolute;
+    inset: -1.5rem 0 -0.75rem -1.25rem;
+    width: calc(100% + 1.25rem);
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .wl-code:hover {
+    color: var(--color-cobalt);
+  }
+  .wl-code:has(select:focus-visible) {
+    border-radius: 4px;
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
   }
 
   /* ───────────────────────── Type ───────────────────────── */

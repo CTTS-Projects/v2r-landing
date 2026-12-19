@@ -1,21 +1,42 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { joinWaitlist, type WaitlistState } from "@/app/actions";
-import { waitlist } from "@/lib/content";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { joinWaitlist } from "@/app/actions";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { useVision } from "../VisionContext";
-import { Magnetic } from "../Magnetic";
+import { checkDetails, clean, splitPhone, type Country, type WaitlistErrors, type WaitlistField } from "@/lib/waitlist";
 import { ContourField, ContourSphere } from "../Engraved";
+import { Magnetic } from "../Magnetic";
 
-const initial: WaitlistState = { status: "idle", message: "" };
+const FIELDS: WaitlistField[] = ["name", "email", "phone"];
+const FALLBACK = "GB";
 
-export function Waitlist() {
+/** The visitor's country from their time zone, then their browser language. A guess they can change. */
+function guessCountry(countries: Country[]) {
+  const known = (iso?: string) => countries.find((c) => c.iso === iso)?.iso;
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const match = countries.find(({ iso }) => {
+      const region = new Intl.Locale(`und-${iso}`) as Intl.Locale & { getTimeZones?: () => string[]; timeZones?: string[] };
+      return (region.getTimeZones?.() ?? region.timeZones)?.includes(zone);
+    });
+    return match?.iso ?? known(new Intl.Locale(navigator.language).region);
+  } catch {
+    return undefined;
+  }
+}
+
+export function Waitlist({ countries }: { countries: Country[] }) {
   const root = useRef<HTMLElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
-  const { vision } = useVision();
-  const [role, setRole] = useState(waitlist.roles[0]);
-  const [state, action, pending] = useActionState(joinWaitlist, initial);
+  const choseCountry = useRef(false);
+  const [values, setValues] = useState({ name: "", email: "", phone: "" });
+  const [iso, setIso] = useState(FALLBACK);
+  const [errors, setErrors] = useState<WaitlistErrors>({});
+  const [message, setMessage] = useState("");
+  const [joined, setJoined] = useState<{ email: string; phone: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const country = countries.find((c) => c.iso === iso) ?? countries[0];
 
   useGSAP(
     () => {
@@ -36,19 +57,80 @@ export function Waitlist() {
     { scope: root },
   );
 
+  // After the first paint, because the server can't know where the visitor is. Also picks up
+  // anything the browser filled in or the visitor typed before the page was ready.
   useEffect(() => {
-    if (state.status === "ok" && done.current) {
-      gsap.fromTo(done.current.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1 });
-      gsap.fromTo(".wl-orb", { scale: 1 }, { scale: 1.15, duration: 0.6, yoyo: true, repeat: 1, ease: "power2.inOut" });
-    }
-  }, [state]);
+    if (!form.current) return;
+    const data = new FormData(form.current);
+    const typed = (key: string) => String(data.get(key) ?? "");
+    setValues({ name: typed("name"), email: typed("email"), phone: typed("phone") });
+    const restored = typed("country");
+    if (restored && restored !== FALLBACK) setIso(restored);
+    else if (!choseCountry.current) setIso(guessCountry(countries) ?? FALLBACK);
+  }, [countries]);
+
+  useEffect(() => {
+    if (!joined || !done.current) return;
+    done.current.focus({ preventScroll: true });
+    gsap.fromTo(done.current.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1 });
+    gsap.fromTo(".wl-orb", { scale: 1 }, { scale: 1.15, duration: 0.6, yoyo: true, repeat: 1, ease: "power2.inOut" });
+  }, [joined]);
+
+  const pickCountry = (next: string) => {
+    choseCountry.current = true;
+    setIso(next);
+    setErrors((e) => ({ ...e, phone: undefined }));
+  };
+
+  const edit = (field: WaitlistField, value: string) => {
+    const split = field === "phone" ? splitPhone(value, countries, iso) : null;
+    if (split) pickCountry(split.iso);
+    setValues((v) => ({ ...v, [field]: split ? split.rest : field === "phone" ? value.trimStart() : value }));
+    setErrors((e) => ({ ...e, [field]: undefined }));
+    setMessage("");
+  };
+
+  const showErrors = (next: WaitlistErrors) => {
+    setErrors(next);
+    const first = FIELDS.find((f) => next[f]);
+    if (first) form.current?.querySelector<HTMLInputElement>(`#wl-${first}`)?.focus();
+  };
+
+  const send = (data: FormData) => {
+    if (pending) return;
+    setMessage("");
+    const problems = checkDetails({ name: clean(data.get("name")), email: clean(data.get("email")), phone: clean(data.get("phone")) });
+    if (Object.keys(problems).length) return showErrors(problems);
+
+    startTransition(async () => {
+      try {
+        const result = await joinWaitlist(data);
+        if (result.ok) return setJoined(result);
+        showErrors(result.errors);
+        setMessage(result.message ?? "");
+      } catch {
+        setMessage("We couldn’t reach the server. Check your connection and try again.");
+      }
+    });
+  };
+
+  const field = (name: WaitlistField) => ({
+    id: `wl-${name}`,
+    name,
+    value: values[name],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => edit(name, e.target.value),
+    required: true,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `wl-${name}-error` : undefined,
+    className: "wl-input",
+  });
 
   return (
     <section
       id="waitlist"
       ref={root}
       data-tone="white"
-      className="relative flex min-h-[100svh] items-center overflow-hidden bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--color-ice)_80%,transparent))] py-32"
+      className="relative flex min-h-[100svh] items-center overflow-hidden bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--color-ice)_80%,transparent))] py-28"
     >
       <div aria-hidden className="wl-orb pointer-events-none absolute left-1/2 top-1/2 -ml-[62vmax] -mt-[62vmax] size-[124vmax]">
         <ContourField className="inset-0 size-full" />
@@ -71,64 +153,99 @@ export function Waitlist() {
             </span>
           </span>
         </h2>
-        <div className="wl-reveal mx-auto mt-12 max-w-xl">
-          {state.status === "ok" ? (
-            <div ref={done} role="status" className="glass glass-blur rounded-[30px] p-8 text-center">
+        <div className="wl-reveal mx-auto mt-12 max-w-3xl">
+          {joined ? (
+            <div ref={done} role="status" tabIndex={-1} className="glass glass-blur mx-auto max-w-xl rounded-[30px] p-8 text-center outline-none">
               <p className="label text-cornflower">Confirmed</p>
-              <p className="display mt-4 text-4xl">{state.message}</p>
+              <p className="display mt-4 text-4xl">You’re on the list.</p>
               <p className="mt-3 text-muted">We’ll be in touch when your world is ready to step into.</p>
+              <p className="mt-5 text-sm leading-relaxed text-fg [overflow-wrap:anywhere]">
+                {joined.email}
+                <br />
+                {joined.phone}
+              </p>
             </div>
           ) : (
-            <form action={action} className="space-y-4">
-              <fieldset className="flex flex-wrap justify-center gap-2">
-                <legend className="sr-only">I’m joining as</legend>
-                {waitlist.roles.map((r) => (
-                  <label
-                    key={r}
-                    className={`chip cursor-pointer px-4 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalt has-[:focus-visible]:[outline-style:solid] ${role === r ? "chip-on" : ""}`}
-                  >
-                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
-                    {r}
-                  </label>
-                ))}
-              </fieldset>
-              <input type="hidden" name="vision" value={vision} />
+            <form
+              ref={form}
+              noValidate
+              action={send}
+              onSubmit={(e) => {
+                // Sent by hand, so React doesn't clear the fields when something needs fixing.
+                e.preventDefault();
+                send(new FormData(e.currentTarget));
+              }}
+              className="grid gap-3 sm:grid-cols-2"
+            >
               <div aria-hidden className="absolute -left-[9999px]">
                 <label>
                   Leave blank <input type="text" name="company_site" tabIndex={-1} autoComplete="off" />
                 </label>
               </div>
-              <div className="glass glass-blur flex flex-col gap-2 rounded-[28px] p-2 transition-shadow duration-500 shadow-none focus-within:shadow-[0_0_0_1.5px_var(--color-cobalt)] sm:flex-row sm:rounded-full">
-                <label htmlFor="wl-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="wl-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@domain.com"
-                  className="min-w-0 flex-1 bg-transparent px-5 py-3.5 text-base text-fg outline-none placeholder:text-muted/70"
-                  aria-describedby="wl-msg"
-                />
-                <Magnetic strength={0.2}>
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    className="btn btn-primary w-full px-7 py-3.5 sm:w-auto"
-                  >
-                    {pending ? "Joining…" : "Join the waitlist"}
-                  </button>
-                </Magnetic>
-              </div>
-              <p id="wl-msg" aria-live="polite" className={`min-h-5 text-center text-sm ${state.status === "error" ? "font-medium text-[#c8243f]" : "text-muted"}`}>
-                {state.status === "error" ? state.message : vision ? `We’ll save your vision: “${vision}”` : "No spam. One email when your invitation is ready."}
+
+              <Field name="name" label="Full name" error={errors.name}>
+                <input {...field("name")} type="text" autoComplete="name" autoCapitalize="words" maxLength={100} />
+              </Field>
+
+              <Field name="email" label="Email" error={errors.email}>
+                <input {...field("email")} type="email" autoComplete="email" maxLength={254} />
+              </Field>
+
+              <Field name="phone" label="Phone number" error={errors.phone}>
+                <div className="flex items-baseline gap-3">
+                  <span className="wl-code">
+                    {country.iso} +{country.code}
+                    <svg aria-hidden viewBox="0 0 10 6" className="w-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="m1 1 4 4 4-4" />
+                    </svg>
+                    <select
+                      name="country"
+                      value={iso}
+                      onChange={(e) => pickCountry(e.target.value)}
+                      aria-label="Country code"
+                      autoComplete="tel-country-code"
+                    >
+                      {countries.map((c) => (
+                        <option key={c.iso} value={c.iso}>
+                          {c.name} (+{c.code})
+                        </option>
+                      ))}
+                    </select>
+                  </span>
+                  <input {...field("phone")} type="tel" autoComplete="tel-national" maxLength={40} />
+                </div>
+              </Field>
+
+              <Magnetic strength={0.12} className="mt-1 sm:mt-0 sm:h-[4.75rem]">
+                <button type="submit" aria-disabled={pending} className="btn btn-primary h-full w-full px-7 py-4 text-base">
+                  {pending ? "Joining…" : "Join the waitlist"}
+                </button>
+              </Magnetic>
+
+              <p
+                aria-live="polite"
+                className={`min-h-5 text-center text-sm sm:col-span-2 ${message ? "font-medium text-[#c8243f]" : "text-muted"}`}
+              >
+                {message || "We’ll only use these to contact you about early access."}
               </p>
             </form>
           )}
         </div>
       </div>
     </section>
+  );
+}
+
+function Field({ name, label, error, children }: { name: WaitlistField; label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className={`glass glass-blur wl-field ${error ? "is-wrong" : ""}`}>
+        <label htmlFor={`wl-${name}`}>{label}</label>
+        {children}
+      </div>
+      <p id={`wl-${name}-error`} role="alert" className={error ? "px-5 pt-2 text-sm font-medium text-[#c8243f]" : "sr-only"}>
+        {error}
+      </p>
+    </div>
   );
 }

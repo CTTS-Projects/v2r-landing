@@ -20,7 +20,17 @@ The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/mood
 
 ## Waitlist
 
-The form posts to a server action in [`src/app/actions.ts`](src/app/actions.ts). Set `WAITLIST_WEBHOOK_URL` (see `.env.example`) to forward each sign-up as JSON. Without it, sign-ups are only logged on the server.
+The form asks for a full name, an email address and a phone number with its country code. The server action in [`src/app/actions.ts`](src/app/actions.ts) checks all three, including whether the number is valid for that country, then saves the sign-up:
+
+| Set-up | Where sign-ups go |
+| --- | --- |
+| `WAITLIST_WEBHOOK_URL` is set | Sent there as JSON: `{ name, email, phone, country, at }`. The [Google Sheet script](integrations/google-sheet/README.md) is ready to use. |
+| Not set, on your own computer | Added to `.data/waitlist.csv`, which Git ignores |
+| Not set, on Vercel or Netlify | Nowhere. The form shows an error rather than losing the sign-up |
+
+Visitors only see "You're on the list" once their details are saved. Someone who sends the same email and number twice is kept once.
+
+The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), and the saving is in [`src/lib/waitlist-server.ts`](src/lib/waitlist-server.ts).
 
 ## Pages
 
@@ -47,7 +57,7 @@ Every page except `/brand` sits inside `components/Shell.tsx` (navigation, foote
 | Step inside | `sections/Portal.tsx` | Pinned. A lens grows into a full parallax world, tinted by the visitor's vision. |
 | Platform | `sections/Platform.tsx`, `PillarList.tsx` | The five disciplines by name, with the description on a card that follows the cursor. Below, five audience tiles step down the palette. |
 | Why us | `sections/Difference.tsx` | Drag-to-compare "information vs transformation" (also works with arrow keys). |
-| Waitlist | `sections/Waitlist.tsx` | Server-action form. Saves the visitor's typed vision with the sign-up. |
+| Waitlist | `sections/Waitlist.tsx` | Server-action form: full name, email, and phone with country code. Guesses the visitor's country from their time zone. |
 
 Global pieces: `SmoothScroll` (Lenis + ScrollTrigger, and where to land on a new page), `ScrollDirector` (shifts the page's soft light by section and drifts the line-drawn decoration), `SectionHeader`, `PageHero` and `Closing` (the top and bottom of the inner pages), `Engraved` (line-drawn spheres, rings, contour fields and the fixed light field), `Icon` (the V2R icon family), `Logo`, `Cursor`, `Magnetic`, and the paper grain in `globals.css`.
 

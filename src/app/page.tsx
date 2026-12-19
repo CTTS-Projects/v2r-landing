@@ -7,6 +7,7 @@ import { Portal } from "@/components/sections/Portal";
 import { Platform } from "@/components/sections/Platform";
 import { Difference } from "@/components/sections/Difference";
 import { Waitlist } from "@/components/sections/Waitlist";
+import { listCountries } from "@/lib/waitlist-server";
 
 export default function Home() {
   return (
@@ -18,7 +19,7 @@ export default function Home() {
       <Portal />
       <Platform />
       <Difference />
-      <Waitlist />
+      <Waitlist countries={listCountries()} />
     </Shell>
   );
 }

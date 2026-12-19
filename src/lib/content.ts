@@ -292,7 +292,3 @@ export const vision = {
     "Global opportunities",
   ],
 };
-
-export const waitlist = {
-  roles: ["Individual", "Organisation", "Educator"],
-};
