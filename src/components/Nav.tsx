@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/lib/content";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { onIntroDone } from "@/lib/intro";
-import { getLenis, scrollToTarget } from "./SmoothScroll";
-import { LogoMark } from "./Logo";
+import { PageLink } from "./PageLink";
+import { getLenis } from "./SmoothScroll";
+import { LogoMark, Wordmark } from "./Logo";
 import { Magnetic } from "./Magnetic";
 
 export function Nav() {
@@ -26,6 +27,7 @@ export function Nav() {
       end: "max",
       onUpdate: (self) => {
         const y = self.scroll();
+        el.toggleAttribute("data-solid", y > 240);
         const shouldHide = self.direction === 1 && y > 240;
         if (shouldHide !== hidden) {
           hidden = shouldHide;
@@ -65,63 +67,56 @@ export function Nav() {
     }
   }, [open]);
 
-  const go = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-    setOpen(false);
-    scrollToTarget(href);
-  };
-
   return (
     <>
-      <header ref={bar} className="fixed inset-x-0 top-0 z-50">
+      <header ref={bar} className="site-bar fixed inset-x-0 top-0 z-50">
         <div className="container-x flex h-20 items-center justify-between gap-6 md:h-24">
-          <a href="#top" onClick={(e) => go(e, "#top")} className="flex items-center gap-3 text-fg" aria-label={`${site.name}, back to top`}>
-            <LogoMark />
-            <span className="whitespace-nowrap font-serif text-[1.35rem] leading-none tracking-tight">
-              Vision <span className="italic text-muted">to</span> Reality
+          <PageLink href="/" onClick={() => setOpen(false)} className="logo flex items-center gap-2.5 text-sapphire" aria-label={`${site.name}, home`}>
+            <LogoMark className="size-10 md:size-11" />
+            <Wordmark className="h-[19px] w-auto md:h-[21px]" />
+            <span className="ml-1.5 hidden border-l border-line pl-4 text-[13px] font-medium leading-[1.15] tracking-[-0.01em] text-fg xl:block">
+              Vision
+              <br />
+              to Reality
             </span>
-          </a>
+          </PageLink>
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-1 rounded-full border border-line bg-[color-mix(in_oklab,var(--bg)_55%,transparent)] px-2 py-1.5 backdrop-blur-xl lg:flex"
+            className="glass glass-blur hidden items-center gap-0.5 rounded-full px-1.5 py-1.5 lg:flex"
           >
             {nav.map((item) => (
-              <a
+              <PageLink
                 key={item.href}
                 href={item.href}
-                onClick={(e) => go(e, item.href)}
-                className="group rounded-full px-4 py-2 text-[13px] text-fg/80 transition-colors hover:bg-fg/[0.06] hover:text-fg"
+                className="group rounded-full px-3.5 py-2 text-[13px] font-medium text-fg/90 transition-colors hover:bg-cobalt/[0.07] hover:text-cornflower"
               >
                 <span className="roll">
                   <span>{item.label}</span>
                   <span aria-hidden>{item.label}</span>
                 </span>
-              </a>
+              </PageLink>
             ))}
           </nav>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:block">
             <Magnetic>
-              <a
-                href="#waitlist"
-                onClick={(e) => go(e, "#waitlist")}
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-fg px-5 py-3 text-[13px] font-medium text-bg"
+              <PageLink
+                href="/#waitlist"
+                className="btn btn-primary group px-5 py-3 text-[13px]"
               >
-                <span className="absolute inset-0 translate-y-full rounded-full bg-ember transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0" />
-                <span className="roll relative">
+                <span className="roll">
                   <span>Join the waitlist</span>
                   <span aria-hidden>Join the waitlist</span>
                 </span>
-                <span className="relative size-1.5 rounded-full bg-ember transition-colors group-hover:bg-ink" />
-              </a>
+              </PageLink>
             </Magnetic>
             </div>
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="relative flex size-11 items-center justify-center rounded-full border border-line bg-[color-mix(in_oklab,var(--bg)_55%,transparent)] backdrop-blur-xl lg:hidden"
+              className="glass glass-blur flex size-11 shadow-none items-center justify-center rounded-full lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -136,20 +131,20 @@ export function Nav() {
       <div
         id="mobile-menu"
         ref={menu}
-        className="fixed inset-0 z-40 hidden flex-col justify-between bg-ink px-[var(--gutter)] pb-10 pt-28 text-bone lg:hidden"
+        className="fixed inset-0 z-40 hidden flex-col justify-between bg-bg bg-[radial-gradient(80%_50%_at_100%_0%,rgb(165_185_207/.16),transparent_70%),radial-gradient(70%_50%_at_0%_100%,rgb(255_255_255/.12),transparent_70%)] px-[var(--gutter)] pb-10 pt-28 text-fg lg:hidden"
         style={{ clipPath: "inset(0% 0% 100% 0%)" }}
       >
         <nav aria-label="Mobile" className="flex flex-col gap-3">
-          {[...nav, { label: "Join the waitlist", href: "#waitlist" }].map((item, i) => (
-            <a key={item.href} href={item.href} onClick={(e) => go(e, item.href)} className="line-mask">
-              <span className="m-link display text-[clamp(2.6rem,11vw,4.5rem)]">
-                <span className="mr-4 align-top font-mono text-xs text-ember">0{i + 1}</span>
+          {[...nav, { label: "Join the waitlist", href: "/#waitlist" }].map((item, i) => (
+            <PageLink key={item.href} href={item.href} onClick={() => setOpen(false)} className="line-mask">
+              <span className="m-link display text-[clamp(2.2rem,9.5vw,4rem)]">
+                <span className="mr-4 align-top font-mono text-xs font-normal tracking-normal text-cornflower">0{i + 1}</span>
                 {item.label}
               </span>
-            </a>
+            </PageLink>
           ))}
         </nav>
-        <p className="max-w-xs text-sm text-bone/60">Reprogram your mind. Transform your reality.</p>
+        <p className="max-w-xs text-sm text-muted">Reprogram your mind. Transform your reality.</p>
       </div>
     </>
   );

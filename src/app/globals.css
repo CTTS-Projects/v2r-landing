@@ -1,29 +1,31 @@
 @import "tailwindcss";
 
-/* ───────────────────────── Tokens ───────────────────────── */
+/* ───────────────────────── Tokens ─────────────────────────
+   Ten blues, light to dark, on white. White is the page; mist, ice and powder are its soft
+   surfaces; cornflower is for accents and line work; cobalt is for buttons; sapphire is the logo
+   and the deep panels; navy and midnight are for the footer and for type.
+   Wrap a deep panel in .theme-dark to flip its text and surfaces to white. */
 
 @theme {
-  --color-ink: #0c0b0a;
-  --color-ink-2: #141210;
-  --color-ink-3: #1e1b18;
-  --color-bone: #ece5d8;
-  --color-bone-2: #ddd3c2;
-  --color-ember: #e58f5b;
-  --color-ember-2: #f3b88b;
-  --color-dusk: #7b6ca6;
-  --color-sage: #8fa08a;
-  --color-gold: #d9b26a;
-  --color-tide: #5f8f9a;
+  --color-mist: #f4f6fa;
+  --color-ice: #e0e2ed;
+  --color-powder: #ccd4e2;
+  --color-sky: #a5b9cf;
+  --color-azure: #6b8fb3;
+  --color-cornflower: #436ca3;
+  --color-cobalt: #093680;
+  --color-sapphire: #032567;
+  --color-royal: #021c4c;
+  --color-navy: #06162f;
+  --color-midnight: #0b121c;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-/* Tone-aware colours. These follow the section in view (see ScrollDirector). */
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
@@ -34,27 +36,49 @@
   --color-m3: var(--m3);
 }
 
-/* Registered so they can transition smoothly. */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #0c0b0a; }
-@property --fg { syntax: "<color>"; inherits: true; initial-value: #ece5d8; }
-@property --muted { syntax: "<color>"; inherits: true; initial-value: #9a9286; }
-@property --line { syntax: "<color>"; inherits: true; initial-value: rgba(236, 229, 216, 0.14); }
-@property --m1 { syntax: "<color>"; inherits: true; initial-value: #f0a46e; }
-@property --m2 { syntax: "<color>"; inherits: true; initial-value: #7b5fa0; }
-@property --m3 { syntax: "<color>"; inherits: true; initial-value: #1c1320; }
+/* Vision colours (set from the hero prompt) are registered so they can transition. */
+@property --m1 { syntax: "<color>"; inherits: true; initial-value: #a5b9cf; }
+@property --m2 { syntax: "<color>"; inherits: true; initial-value: #436ca3; }
+@property --m3 { syntax: "<color>"; inherits: true; initial-value: #021c4c; }
 
 :root {
-  --bg: #0c0b0a;
-  --fg: #ece5d8;
-  --muted: #9a9286;
-  --line: rgba(236, 229, 216, 0.14);
-  --m1: #f0a46e;
-  --m2: #7b5fa0;
-  --m3: #1c1320;
+  --bg: #ffffff;
+  --fg: #0b121c;
+  --muted: #414e64;
+  --line: rgb(11 18 28 / 0.14);
+  --tint: rgb(9 54 128 / 0.045);
+  --glass-a: #ffffff;
+  --glass-b: rgb(252 253 254 / 0.97);
+  --glass-c: rgb(244 246 250 / 0.95);
+  --glass-border: rgb(11 18 28 / 0.13);
+  --glass-edge: linear-gradient(140deg, transparent 55%, rgb(9 54 128 / 0.5));
+  --glass-shadow: 0 1px 1px rgb(11 18 28 / 0.05), 0 18px 40px -28px rgb(11 18 28 / 0.35);
+  --grad: linear-gradient(95deg, #093680 0%, #436ca3 78%);
+  --m1: #a5b9cf;
+  --m2: #436ca3;
+  --m3: #021c4c;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color-scheme: dark;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.09 0 0 0 0 0.18 0 0 0 2.2 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --visor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='10 34 100 48'%3E%3Cpath d='M26 36H94A14 14 0 0 1 108 50V66A14 14 0 0 1 94 80H83.5C75.8 80 73.1 75.6 70.6 71.6C68.4 68 65 65.4 60 65.4C55 65.4 51.6 68 49.4 71.6C46.9 75.6 44.2 80 36.5 80H26A14 14 0 0 1 12 66V50A14 14 0 0 1 26 36Z'/%3E%3C/svg%3E");
+  color-scheme: light;
   transition: --m1 1.6s var(--ease-out-expo), --m2 1.6s var(--ease-out-expo), --m3 1.6s var(--ease-out-expo);
+}
+
+/* A blue panel inside the white page: white type and the darker glass. */
+.theme-dark {
+  --fg: #ffffff;
+  --muted: #ccd4e2;
+  --line: rgb(255 255 255 / 0.2);
+  --tint: rgb(255 255 255 / 0.08);
+  --glass-a: rgb(224 226 237 / 0.12);
+  --glass-b: rgb(9 54 128 / 0.34);
+  --glass-c: rgb(6 22 47 / 0.55);
+  --glass-border: rgb(165 185 207 / 0.18);
+  --glass-edge: linear-gradient(140deg, rgb(255 255 255 / 0.55), rgb(165 185 207 / 0.12) 26%, transparent 50%, rgb(9 54 128 / 0.18) 74%, rgb(165 185 207 / 0.42));
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 30px 80px -30px rgb(6 22 47 / 0.6);
+  --grad: linear-gradient(95deg, #ffffff 0%, #a5b9cf 100%);
+  color: var(--fg);
 }
 
 body {
@@ -64,170 +88,406 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition:
-    --bg 0.9s var(--ease-out-expo),
-    --fg 0.9s var(--ease-out-expo),
-    --muted 0.9s var(--ease-out-expo),
-    --line 0.9s var(--ease-out-expo);
 }
 
-body[data-tone="light"] {
-  --bg: #ece5d8;
-  --fg: #15120f;
-  --muted: #6c6459;
-  --line: rgba(21, 18, 15, 0.14);
+main {
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--color-ember);
-  color: var(--color-ink);
+  background: var(--color-cobalt);
+  color: #ffffff;
 }
 
-/* ───────────────────────── Grain ───────────────────────── */
+/* ───────────────────────── Atmosphere ─────────────────────────
+   A fixed, page-wide light field: white, with soft blue light that drifts. Each section sets
+   body[data-tone] (see ScrollDirector) and the light leans azure, cobalt or ice. Kept faint so
+   white stays the dominant colour. Gradients only, transform-only drift. */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 70% at 50% -10%, #f1f3f8 0%, transparent 62%),
+    radial-gradient(90% 60% at 50% 115%, #f1f3f8 0%, transparent 60%),
+    var(--bg);
+}
+.atm {
+  position: absolute;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  transition: opacity 1.6s var(--ease-out-expo);
+  will-change: transform;
+}
+.atm-a {
+  left: -26vmax;
+  top: -30vmax;
+  background: radial-gradient(closest-side, rgb(67 108 163 / 0.05), rgb(67 108 163 / 0.018) 52%, transparent);
+  animation: drift-a 38s ease-in-out infinite alternate;
+}
+.atm-b {
+  right: -30vmax;
+  top: 8vh;
+  background: radial-gradient(closest-side, rgb(9 54 128 / 0.035), rgb(165 185 207 / 0.02) 55%, transparent);
+  animation: drift-b 46s ease-in-out infinite alternate;
+  opacity: 0.55;
+}
+.atm-c {
+  left: 10vw;
+  bottom: -46vmax;
+  background: radial-gradient(closest-side, rgb(165 185 207 / 0.09), rgb(165 185 207 / 0.03) 55%, transparent);
+  animation: drift-c 52s ease-in-out infinite alternate;
+  opacity: 0.4;
+}
+body[data-tone="cobalt"] .atm-a { opacity: 0.5; }
+body[data-tone="cobalt"] .atm-b { opacity: 1; }
+body[data-tone="cobalt"] .atm-c { opacity: 0.45; }
+body[data-tone="white"] .atm-a { opacity: 0.55; }
+body[data-tone="white"] .atm-b { opacity: 0.6; }
+body[data-tone="white"] .atm-c { opacity: 1; }
+
+@keyframes drift-a { to { transform: translate3d(14vmax, 10vmax, 0); } }
+@keyframes drift-b { to { transform: translate3d(-12vmax, 14vmax, 0); } }
+@keyframes drift-c { to { transform: translate3d(10vmax, -12vmax, 0); } }
+
+/* ───────────────────────── Grain ─────────────────────────
+   Fine ink speckle on the page itself, like uncoated paper. It sits behind the content, so type
+   and line work stay sharp. Blue panels add .grain-panel for white speckle. Static, so it's free. */
 
 .grain-overlay {
   position: fixed;
-  inset: -120px;
-  z-index: 90;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
-  background-image: var(--noise);
-  opacity: 0.075;
-  animation: grain 0.9s steps(5) infinite;
-  will-change: transform;
+  background: var(--grain) 0 0 / 200px;
+  opacity: 0.12;
 }
 
-body[data-tone="light"] .grain-overlay {
-  opacity: 0.11;
+.grain-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: var(--grain-light) 0 0 / 200px;
+  opacity: 0.16;
+  pointer-events: none;
 }
 
-@keyframes grain {
-  0% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(-48px, 32px, 0); }
-  40% { transform: translate3d(36px, -60px, 0); }
-  60% { transform: translate3d(-70px, -24px, 0); }
-  80% { transform: translate3d(58px, 64px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+/* Pulls every photo into the palette. Pointing at one brings its own colours back. */
+.photo-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-cornflower);
+  mix-blend-mode: color;
+  opacity: 0.82;
+  transition: opacity 0.7s var(--ease-out-expo);
+}
+.group:hover .photo-grade { opacity: 0; }
+
+/* Travelling light on engraved lines. Dash offsets only. */
+@keyframes run { from { stroke-dashoffset: 109; } to { stroke-dashoffset: 9; } }
+@keyframes sweep { to { stroke-dashoffset: -360; } }
+@keyframes ticks { to { stroke-dashoffset: -3; } }
+.run { animation: run 7s linear infinite; }
+.sweep { animation: sweep 18s linear infinite; }
+.ticks { animation: ticks 2.4s linear infinite; }
+
+@keyframes float {
+  from { transform: translate3d(0, -8px, 0) rotate(-14deg); }
+  to { transform: translate3d(0, 8px, 0) rotate(10deg); }
 }
 
 @layer components {
-/* A static grain layer for cards and gradients */
-.grain {
-  position: relative;
-  isolation: isolate;
-}
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: var(--noise);
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 1;
+  /* ───────────────────────── Glass ───────────────────────── */
+
+  /* White card: hairline ink border that sharpens to blue at the bottom-right corner.
+     .theme-dark swaps in a dark glass. Add .glass-blur where a card sits over imagery. */
+  .glass {
+    position: relative;
+    background: linear-gradient(150deg, var(--glass-a), var(--glass-b) 45%, var(--glass-c));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--glass-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .glass-blur {
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+
+  .float {
+    animation: float 9s ease-in-out infinite alternate;
+  }
+
+  /* ───────────────────────── Buttons ───────────────────────── */
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.45rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      background-color 0.5s var(--ease-out-expo),
+      border-color 0.5s var(--ease-out-expo),
+      color 0.5s var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  /* Solid cobalt that deepens to the logo's sapphire on hover. Flat: no shadow or glow. */
+  .btn-primary {
+    color: #ffffff;
+    background-color: var(--color-cobalt);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-sapphire);
+  }
+  .theme-dark .btn-primary {
+    color: var(--color-sapphire);
+    background-color: #ffffff;
+  }
+  .btn-glass {
+    color: var(--fg);
+    background: var(--tint);
+    border: 1px solid var(--line);
+  }
+  .btn-glass:hover {
+    border-color: rgb(9 54 128 / 0.45);
+    background: rgb(9 54 128 / 0.08);
+  }
+  .theme-dark .btn-glass:hover {
+    border-color: rgb(165 185 207 / 0.6);
+    background: rgb(165 185 207 / 0.12);
+  }
+
+  /* Small selectable pill: suggestions, roles, focus areas. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--tint);
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+    color: color-mix(in oklab, var(--fg) 88%, transparent);
+    transition:
+      color 0.4s,
+      border-color 0.4s,
+      background-color 0.4s;
+  }
+  .chip:hover {
+    color: var(--fg);
+    border-color: rgb(9 54 128 / 0.4);
+  }
+  .chip-on {
+    color: #ffffff;
+    border-color: var(--color-cobalt);
+    background: var(--color-cobalt);
+  }
+  .chip-on:hover {
+    color: #ffffff;
+  }
+
+  /* ───────────────────────── Type ───────────────────────── */
+
+  .container-x {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Section marker: the logo's visor, then a small caps label. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: fit-content;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    aspect-ratio: 100 / 48;
+    background: var(--color-cobalt);
+    -webkit-mask: var(--visor) center / contain no-repeat;
+    mask: var(--visor) center / contain no-repeat;
+  }
+  .theme-dark .eyebrow::before {
+    background: #ffffff;
+  }
+
+  .display {
+    font-weight: 650;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+  .h2 {
+    font-weight: 650;
+    font-size: clamp(2.2rem, 5vw, 4.9rem);
+    line-height: 1;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+  .display em,
+  .h2 em {
+    font-style: normal;
+  }
+
+  /* Accent words: a gradient through the blues (white to ice inside .theme-dark). */
+  .text-gradient {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Follows the visitor's vision colour. Solid, so large type keeps a hard edge. */
+  .text-vision {
+    color: color-mix(in oklab, var(--m2) 88%, var(--color-royal));
+  }
+
+  .lede {
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .line-mask > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  /* Rolling link label: two stacked copies, swap on hover */
+  .roll {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+  .roll > span {
+    display: block;
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+  .roll > span:last-child {
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
+  }
+  .group:hover .roll > span:first-child,
+  .roll:hover > span:first-child {
+    transform: translateY(-100%);
+  }
+  .group:hover .roll > span:last-child,
+  .roll:hover > span:last-child {
+    transform: translateY(0);
+  }
+
+  /* ───────────────────────── Icons and logo ───────────────────────── */
+
+  .ic-line {
+    stroke-dasharray: 1;
+  }
+  .group:hover .ic .ic-line,
+  .ic[data-live] .ic-line {
+    animation: ic-draw 0.9s var(--ease-out-expo) backwards;
+  }
+  .ic-solid {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .group:hover .ic .ic-solid,
+  .ic[data-live] .ic-solid {
+    animation: ic-pop 0.7s var(--ease-out-expo) 0.25s backwards;
+  }
+
+  /* The lens catches the light, and the head tips, when the logo is hovered. */
+  .lm-glint {
+    opacity: 0.85;
+    transition: transform 0s;
+  }
+  .logo:hover .lm-glint,
+  .logo:focus-visible .lm-glint {
+    transform: translateX(150px);
+    transition: transform 0.9s var(--ease-out-expo);
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
-/* ───────────────────────── Type ───────────────────────── */
-
-.container-x {
-  width: 100%;
-  max-width: 1480px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.eyebrow::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-ember);
-  box-shadow: 0 0 12px var(--color-ember);
-}
-
-.display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.025em;
-}
-.display em,
-.serif-em {
-  font-style: italic;
-  letter-spacing: -0.01em;
-}
-
-.h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 5.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.022em;
-}
-
-.lede {
-  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.line-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.line-mask > span {
-  display: inline-block;
-  will-change: transform;
-}
-
-/* Rolling link label: two stacked copies, swap on hover */
-.roll {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.2;
-}
-.roll > span {
-  display: block;
-  transition: transform 0.55s var(--ease-out-expo);
-}
-.roll > span:last-child {
-  position: absolute;
-  inset: 0;
-  transform: translateY(100%);
-}
-.group:hover .roll > span:first-child,
-.roll:hover > span:first-child {
-  transform: translateY(-100%);
-}
-.group:hover .roll > span:last-child,
-.roll:hover > span:last-child {
-  transform: translateY(0);
-}
-}
+@keyframes ic-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ic-pop { from { transform: scale(0); } }
+@keyframes caret { 50% { opacity: 0; } }
 
 /* Hero start state, animated in by Hero.tsx once the intro lifts */
 .hero-line > span { transform: translateY(115%); }
 .hero-reveal { opacity: 0; transform: translateY(24px); }
-.hero-aura { opacity: 0; transform: scale(1.12); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-line > span,
-  .hero-reveal,
-  .hero-aura { opacity: 1; transform: none; }
+  .hero-reveal { opacity: 1; transform: none; }
 }
+
+/* The bar turns solid once the page moves under it, so it reads over the deep panels too. */
+.site-bar { transition: background-color 0.5s; }
+.site-bar[data-solid] { background: rgb(255 255 255 / 0.94); }
 
 /* ───────────────────────── Cursor ───────────────────────── */
 
@@ -261,33 +521,25 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* ───────────────────────── Bits ───────────────────────── */
-
-@layer components {
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.sr-only-focusable:not(:focus):not(:focus-within) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-}
-
 :focus-visible {
-  outline: 2px solid var(--color-ember);
+  outline: 2px solid var(--color-cobalt);
   outline-offset: 3px;
-  border-radius: 6px;
+}
+.theme-dark :focus-visible {
+  outline-color: var(--color-sky);
+}
+/* Inputs inside a glass bar: the bar draws the focus ring, so the field doesn't repeat it.
+   Transparent rather than none, so high-contrast mode still shows an outline. */
+.glass input:focus-visible {
+  outline-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain-overlay {
+  .atm,
+  .float,
+  .run,
+  .sweep,
+  .ticks {
     animation: none;
   }
   *,

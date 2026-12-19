@@ -40,25 +40,25 @@ export function SceneCard() {
       ref={card}
       role="status"
       aria-live="polite"
-      className="grain w-full max-w-[360px] overflow-hidden rounded-[22px] border border-bone/12 bg-ink/55 p-5 text-bone shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] backdrop-blur-2xl"
+      className="glass glass-blur w-full max-w-[360px] rounded-[26px] p-5 text-fg"
     >
-      <div className="sc-item flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-bone/50">
+      <div className="sc-item flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
         <span>{phase === "rendering" ? "Rendering world" : "Scene ready"}</span>
         <span className="tabular-nums">{phase === "rendering" ? "…" : "VR · 360°"}</span>
       </div>
 
       {phase === "rendering" ? (
         <div className="sc-item mt-6">
-          <p className="line-clamp-2 font-serif text-xl italic text-bone/80">“{vision}”</p>
-          <div className="mt-5 h-px w-full overflow-hidden bg-bone/10">
-            <div className="h-full origin-left animate-[render_1.5s_var(--ease-in-out-quart)_forwards] bg-[var(--m1)]" />
+          <p className="line-clamp-2 text-lg font-medium text-fg/85">“{vision}”</p>
+          <div className="mt-5 h-px w-full overflow-hidden bg-line">
+            <div className="h-full origin-left animate-[render_1.5s_var(--ease-in-out-quart)_forwards] bg-[linear-gradient(90deg,var(--color-cobalt),var(--m2),var(--color-cornflower))]" />
           </div>
           <style>{`@keyframes render{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
         </div>
       ) : (
         <>
-          <h3 className="sc-item mt-4 font-serif text-[2rem] leading-none">{mood.name}</h3>
-          <p className="sc-item mt-2 line-clamp-2 text-sm text-bone/55">From “{vision}”</p>
+          <h3 className="sc-item text-vision mt-4 text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">{mood.name}</h3>
+          <p className="sc-item mt-2 line-clamp-2 text-sm text-muted">From “{vision}”</p>
           <dl className="mt-5 grid gap-2.5 text-[13px]">
             {[
               ["Environment", mood.environment],
@@ -66,9 +66,9 @@ export function SceneCard() {
               ["Light", mood.light],
               ["Session", "7-min guided visualisation"],
             ].map(([k, v]) => (
-              <div key={k} className="sc-item flex justify-between gap-4 border-t border-bone/8 pt-2.5">
-                <dt className="text-bone/45">{k}</dt>
-                <dd className="text-right text-bone/90">{v}</dd>
+              <div key={k} className="sc-item flex justify-between gap-4 border-t border-line pt-2.5">
+                <dt className="text-muted">{k}</dt>
+                <dd className="text-right text-fg/90">{v}</dd>
               </div>
             ))}
           </dl>
@@ -76,15 +76,14 @@ export function SceneCard() {
             <button
               type="button"
               onClick={() => scrollToTarget("#portal")}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-ink transition-transform hover:scale-[1.03]"
-              style={{ background: "var(--m1)" }}
+              className="btn btn-primary px-4 py-2 text-xs"
             >
               Step inside
               <svg aria-hidden viewBox="0 0 16 16" className="size-3">
                 <path d="M8 2v11M4 9l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
               </svg>
             </button>
-            <span className="text-[10.5px] leading-tight text-bone/35">Preview. Full VR with early access.</span>
+            <span className="text-[10.5px] leading-tight text-muted/80">Preview. Full VR with early access.</span>
           </div>
         </>
       )}

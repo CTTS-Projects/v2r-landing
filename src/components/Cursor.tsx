@@ -34,8 +34,8 @@ export function Cursor() {
     const apply = () => {
       gsap.to(circle.current, {
         scale: scaleFor(mode),
-        backgroundColor: mode === "label" ? "rgba(229,143,91,0.94)" : "rgba(229,143,91,0)",
-        borderColor: mode === "label" ? "rgba(229,143,91,0)" : "rgba(236,229,216,0.5)",
+        backgroundColor: mode === "label" ? "rgba(9,54,128,0.94)" : "rgba(9,54,128,0)",
+        borderColor: mode === "label" ? "rgba(9,54,128,0)" : "rgba(9,54,128,0.45)",
         duration: 0.45,
         ease: "expo.out",
         overwrite: "auto",
@@ -100,13 +100,13 @@ export function Cursor() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100] hidden [@media(hover:hover)_and_(pointer:fine)]:block">
       <div ref={ring} className="absolute left-0 top-0 opacity-0">
-        <div ref={circle} className="absolute -left-5 -top-5 size-10 rounded-full border border-bone/50" />
+        <div ref={circle} className="absolute -left-5 -top-5 size-10 rounded-full border border-cobalt/40" />
         <span
           ref={label}
-          className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink opacity-0"
+          className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white opacity-0"
         />
       </div>
-      <div ref={dot} className="absolute left-0 top-0 -ml-[3px] -mt-[3px] size-1.5 rounded-full bg-ember opacity-0" />
+      <div ref={dot} className="absolute left-0 top-0 -ml-[3px] -mt-[3px] size-1.5 rounded-full bg-cobalt opacity-0" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 
@@ -21,6 +22,46 @@ export function scrollToTarget(target: string | number | HTMLElement, offset = 0
 }
 
 export function SmoothScroll() {
+  const path = usePathname();
+  const current = useRef(path);
+  const places = useRef<Record<string, number>>({});
+  const back = useRef(false);
+
+  // Remember how far down each page the visitor was, for the back button.
+  useEffect(() => {
+    const save = () => {
+      places.current[current.current] = window.scrollY;
+    };
+    const pop = () => {
+      back.current = window.location.pathname !== current.current;
+    };
+    window.addEventListener("scroll", save, { passive: true });
+    window.addEventListener("popstate", pop);
+    return () => {
+      window.removeEventListener("scroll", save);
+      window.removeEventListener("popstate", pop);
+    };
+  }, []);
+
+  // On a new page: measure its pinned sections first, then go to the #section, the old place, or the top.
+  useEffect(() => {
+    const place = back.current ? (places.current[path] ?? 0) : null;
+    back.current = false;
+    current.current = path;
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        const el = place === null ? document.getElementById(window.location.hash.slice(1)) : null;
+        const y = place ?? (el ? el.getBoundingClientRect().top + window.scrollY : 0);
+        if (lenis) {
+          lenis.resize(); // it still holds the last page's height
+          lenis.scrollTo(y, { immediate: true, force: true });
+        } else window.scrollTo(0, y);
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [path]);
+
   useEffect(() => {
     if (prefersReducedMotion()) return;
 

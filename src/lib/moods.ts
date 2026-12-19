@@ -1,9 +1,11 @@
 /**
  * The hero "vision prompt" maps a user's sentence to a mood.
- * A mood recolours the hero orb and the portal world, and supplies the
+ * A mood recolours the hero headline, the portal world, and supplies the
  * scene details shown on the preview card. This runs on the client as a
  * keyword matcher; swap matchMood() for a real model call when one exists.
  */
+
+import { BLUES } from "./brand";
 
 export type Mood = {
   id: string;
@@ -22,8 +24,8 @@ export const MOODS: Mood[] = [
     name: "First Light",
     environment: "Open horizon at sunrise",
     soundscape: "Low drone, distant birdsong",
-    light: "Warm amber, long shadows",
-    colors: ["#F0A46E", "#7B5FA0", "#1C1320"],
+    light: "Pale blue sky, white sun",
+    colors: [BLUES.sky, BLUES.cornflower, BLUES.sapphire],
     keywords: [],
   },
   {
@@ -31,8 +33,8 @@ export const MOODS: Mood[] = [
     name: "Tidal Horizon",
     environment: "A shoreline that goes on forever",
     soundscape: "Slow surf, breath-paced swells",
-    light: "Cool aqua, silver haze",
-    colors: ["#86D4C8", "#2D5E8C", "#0A1622"],
+    light: "Ocean blue, white surf",
+    colors: [BLUES.powder, BLUES.azure, BLUES.royal],
     keywords: ["ocean", "sea", "beach", "water", "wave", "surf", "swim", "lake", "river", "island", "shore", "coast", "boat", "sail"],
   },
   {
@@ -40,8 +42,8 @@ export const MOODS: Mood[] = [
     name: "Summit Air",
     environment: "High ridge above the treeline",
     soundscape: "Wind, pine, open space",
-    light: "Clear green-gold daylight",
-    colors: ["#C2D19A", "#4C6E55", "#0D1610"],
+    light: "Cold blue air, snow-white peaks",
+    colors: [BLUES.ice, BLUES.cornflower, BLUES.navy],
     keywords: ["forest", "mountain", "hike", "climb", "summit", "tree", "nature", "garden", "trail", "peak", "green", "walk", "park", "valley"],
   },
   {
@@ -49,8 +51,8 @@ export const MOODS: Mood[] = [
     name: "The Big Room",
     environment: "A full auditorium, lights up",
     soundscape: "Crowd hush, then applause",
-    light: "Gold spotlight, deep plum",
-    colors: ["#F2C47A", "#7E3A5F", "#160C15"],
+    light: "White spotlight, deep blue hall",
+    colors: [BLUES.ice, BLUES.cobalt, BLUES.midnight],
     keywords: ["stage", "speak", "speech", "keynote", "lead", "leader", "team", "launch", "company", "business", "award", "pitch", "investor", "present", "ceo", "career", "promotion", "boardroom", "thousands", "audience", "confidence", "confident"],
   },
   {
@@ -58,8 +60,8 @@ export const MOODS: Mood[] = [
     name: "Golden Hour Home",
     environment: "Your own home, late afternoon",
     soundscape: "Kettle, soft laughter, rain on glass",
-    light: "Rose-gold, window light",
-    colors: ["#F4B59C", "#A3566B", "#1A0F13"],
+    light: "Soft white light, dusk blue",
+    colors: [BLUES.powder, BLUES.cornflower, BLUES.royal],
     keywords: ["home", "house", "family", "kids", "children", "love", "partner", "wedding", "morning", "kitchen", "garden", "built", "parents", "baby", "friends"],
   },
   {
@@ -67,8 +69,8 @@ export const MOODS: Mood[] = [
     name: "Night Signal",
     environment: "A skyline under clear stars",
     soundscape: "City hum, synth pads",
-    light: "Indigo, electric violet",
-    colors: ["#A3AEFF", "#4B3C93", "#0A0A1B"],
+    light: "Deep cobalt, starlight",
+    colors: [BLUES.azure, BLUES.cobalt, BLUES.midnight],
     keywords: ["city", "night", "star", "stars", "space", "future", "tech", "technology", "build", "code", "startup", "dream", "skyline", "galaxy", "moon"],
   },
   {
@@ -76,8 +78,8 @@ export const MOODS: Mood[] = [
     name: "Final Stretch",
     environment: "The last hundred metres",
     soundscape: "Heartbeat, footsteps, roar",
-    light: "Hot ember, late sun",
-    colors: ["#FF8E5E", "#8E3030", "#150A08"],
+    light: "Bright cobalt, white streaks",
+    colors: [BLUES.sky, BLUES.cobalt, BLUES.royal],
     keywords: ["run", "race", "marathon", "finish", "athlete", "gym", "fit", "fitness", "strong", "strength", "win", "medal", "sport", "match", "train", "weight", "health", "healthy"],
   },
   {
@@ -85,8 +87,8 @@ export const MOODS: Mood[] = [
     name: "Still Mind",
     environment: "A quiet room made of light",
     soundscape: "Singing bowl, slow breath",
-    light: "Soft lavender, no edges",
-    colors: ["#D8D0F2", "#6B6AA2", "#0E0D19"],
+    light: "Pale ice, no edges",
+    colors: [BLUES.ice, BLUES.azure, BLUES.sapphire],
     keywords: ["calm", "peace", "peaceful", "meditate", "meditation", "breathe", "breath", "stillness", "still", "quiet", "relax", "anxiety", "sleep", "mindful", "gratitude", "clarity", "clear-headed", "unhurried", "rest"],
   },
 ];
@@ -112,12 +114,6 @@ export function matchMood(text: string): Mood {
     }
   }
   return best;
-}
-
-export function hexToRgb01(hex: string): [number, number, number] {
-  const h = hex.replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
 /** Deterministic PRNG so server and client render identical "random" geometry. */

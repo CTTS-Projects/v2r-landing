@@ -5,6 +5,8 @@ import { gsap, useGSAP, isFinePointer } from "@/lib/gsap";
 import { mulberry32 } from "@/lib/moods";
 import { useVision } from "../VisionContext";
 import { scrollToTarget } from "../SmoothScroll";
+import { Icon } from "../Icon";
+import { OrbitRing } from "../Engraved";
 
 /** Seeded ridge silhouette so server and client render identical paths. */
 function ridge(seed: number, base: number, amp: number, freq: number) {
@@ -24,6 +26,17 @@ function ridge(seed: number, base: number, amp: number, freq: number) {
   return `M0,900 L${pts.join(" L")} L1600,900 Z`;
 }
 
+/** The hill's own outline repeated down its face: the same contour lines as the hero figure. */
+function Contours({ d, opacity }: { d: string; opacity: number }) {
+  return (
+    <g fill="none" style={{ stroke: "var(--m1)" }} strokeWidth="1.1" opacity={opacity}>
+      {[7, 15, 24, 34, 45, 57, 70, 84].map((y, i) => (
+        <path key={y} d={d} transform={`translate(0 ${y})`} opacity={1 - i * 0.11} />
+      ))}
+    </g>
+  );
+}
+
 /**
  * Pinned. A small lens in the dark grows until you're standing inside the world.
  * The world is tinted by the mood of the vision typed in the hero.
@@ -31,6 +44,7 @@ function ridge(seed: number, base: number, amp: number, freq: number) {
 export function Portal() {
   const root = useRef<HTMLElement>(null);
   const world = useRef<HTMLDivElement>(null);
+  const rim = useRef<HTMLDivElement>(null);
   const { vision, mood } = useVision();
 
   const paths = useMemo(
@@ -50,8 +64,15 @@ export function Portal() {
     () => {
       const q = gsap.utils.selector(root);
       const lens = { r: 13 };
+      // In the drawing's own units: a quarter of whatever width of it is on screen
+      const sunX = () => Math.min(1600, (900 * window.innerWidth) / window.innerHeight) * 0.26;
+      // The lens wears a glass rim that grows with it and fades as you pass through.
       const setClip = () => {
         if (world.current) world.current.style.clipPath = `circle(${lens.r}vmax at 50% 50%)`;
+        if (rim.current) {
+          rim.current.style.width = rim.current.style.height = `${lens.r * 2}vmax`;
+          rim.current.style.opacity = String(Math.max(0, 1 - (lens.r - 13) / 30));
+        }
       };
       setClip();
 
@@ -60,9 +81,10 @@ export function Portal() {
         scrollTrigger: {
           trigger: root.current,
           start: "top top",
-          end: "+=230%",
+          end: "+=170%",
           pin: q(".p-stage")[0],
           scrub: 0.8,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -71,7 +93,8 @@ export function Portal() {
         .to(q(".p-word-r"), { xPercent: 140, opacity: 0, duration: 0.7, ease: "power2.in" }, 0)
         .to(q(".p-hint"), { opacity: 0, duration: 0.2 }, 0)
         .fromTo(q(".layer-sky"), { scale: 1.25, svgOrigin: "800 600" }, { scale: 1, svgOrigin: "800 600", duration: 1.2 }, 0)
-        .fromTo(q(".layer-sun"), { scale: 1.3, y: -90, svgOrigin: "800 560" }, { scale: 1, y: 0, svgOrigin: "800 560", duration: 1.2 }, 0)
+        // The sun starts centred in the lens, then slides right so the headline has a clear sky.
+        .fromTo(q(".layer-sun"), { scale: 1.3, x: 0, y: -90, svgOrigin: "800 560" }, { scale: 1, x: sunX, y: -60, svgOrigin: "800 560", duration: 1.2 }, 0)
         .fromTo(q(".layer-far"), { scale: 1.2, svgOrigin: "800 900" }, { scale: 1, svgOrigin: "800 900", duration: 1.2 }, 0)
         .fromTo(q(".layer-mid"), { scale: 1.35, svgOrigin: "800 900" }, { scale: 1, svgOrigin: "800 900", duration: 1.2 }, 0)
         .fromTo(q(".layer-near"), { scale: 1.6, svgOrigin: "800 900" }, { scale: 1, svgOrigin: "800 900", duration: 1.2 }, 0)
@@ -111,10 +134,10 @@ export function Portal() {
   }, []);
 
   return (
-    <section id="portal" ref={root} data-tone="dark" data-chapter="03 · Step inside" className="relative">
-      <div className="p-stage relative h-[100svh] overflow-hidden bg-ink">
+    <section id="portal" ref={root} data-tone="azure" className="relative">
+      <div className="p-stage relative h-[100svh] overflow-hidden ">
         {/* The world */}
-        <div ref={world} className="absolute inset-0 will-change-[clip-path]" style={{ clipPath: "circle(13vmax at 50% 50%)" }}>
+        <div ref={world} className="grain-panel absolute inset-0 will-change-[clip-path]" style={{ clipPath: "circle(13vmax at 50% 50%)" }}>
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden>
             <defs>
               <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -145,41 +168,39 @@ export function Portal() {
             <g className="px-sun">
               <g className="layer-sun">
                 <circle cx="800" cy="560" r="420" fill="url(#sunGlow)" />
-                <circle cx="800" cy="560" r="96" style={{ fill: "var(--m1)" }} />
+                <circle cx="800" cy="560" r="96" style={{ fill: "color-mix(in oklab, var(--m1) 22%, #fff)" }} />
               </g>
             </g>
             <g className="px-far">
               <g className="layer-far">
-                <path d={paths.far} style={{ fill: "color-mix(in oklab, var(--m2) 70%, #000)" }} opacity="0.85" />
+                <path d={paths.far} style={{ fill: "color-mix(in oklab, var(--m2) 62%, var(--m3))" }} opacity="0.85" />
+                <Contours d={paths.far} opacity={0.34} />
                 <rect x="-100" y="520" width="1800" height="160" fill="url(#mist)" />
               </g>
             </g>
             <g className="px-mid">
               <g className="layer-mid">
                 <path d={paths.mid} style={{ fill: "color-mix(in oklab, var(--m3) 70%, var(--m2))" }} />
+                <Contours d={paths.mid} opacity={0.3} />
               </g>
             </g>
             <g className="px-near">
               <g className="layer-near">
-                <path d={paths.near} style={{ fill: "color-mix(in oklab, var(--m3) 80%, #000)" }} />
+                <path d={paths.near} style={{ fill: "color-mix(in oklab, var(--m3) 72%, var(--color-navy))" }} />
+                <Contours d={paths.near} opacity={0.26} />
               </g>
             </g>
           </svg>
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(12,11,10,.55)_100%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgb(6_22_47/.7)_100%)]" />
 
-          <div className="p-copy container-x absolute inset-x-0 bottom-0 flex flex-col gap-6 pb-[clamp(2.5rem,9vh,6rem)] text-bone">
-            <p className="eyebrow text-bone/70">Immersive visualisation</p>
-            <h2 className="display max-w-[16ch] text-[clamp(2.6rem,6.4vw,6.5rem)]">
-              This is what the future feels like when it <em>arrives early.</em>
+          <div className="p-copy theme-dark container-x absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-6 pb-[clamp(2.5rem,9vh,6rem)] text-fg">
+            <h2 className="display max-w-[17ch] text-[clamp(2.3rem,5.6vw,5.8rem)]">
+              This is what the future feels like when it <em className="text-gradient">arrives early.</em>
             </h2>
-            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-lg text-base leading-relaxed text-bone/75 md:text-lg">
-                In VR, your goal stops being a sentence and becomes a place, with light, sound and a version of you who already lives
-                there.
-              </p>
+            <div className="flex flex-col items-start">
               {vision ? (
-                <p className="max-w-sm rounded-2xl border border-bone/15 bg-ink/30 px-5 py-4 text-sm text-bone/85 backdrop-blur-md">
-                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-bone/50">Your vision · {mood.name}</span>“{vision}”
+                <p className="glass glass-blur max-w-sm rounded-[22px] px-5 py-4 text-sm text-fg/90">
+                  <span className="label mb-1 block">Your vision · {mood.name}</span>“{vision}”
                 </p>
               ) : (
                 <button
@@ -188,9 +209,9 @@ export function Portal() {
                     scrollToTarget("#top");
                     setTimeout(() => document.getElementById("vision-input")?.focus({ preventScroll: true }), 1500);
                   }}
-                  className="group inline-flex items-center gap-3 self-start rounded-full border border-bone/25 bg-ink/25 px-5 py-3 text-sm backdrop-blur-md transition-colors hover:border-bone/60 md:self-auto"
+                  className="btn btn-glass glass-blur max-w-full max-md:px-4 max-md:text-[12.5px]"
                 >
-                  <span className="size-1.5 rounded-full" style={{ background: "var(--m1)" }} />
+                  <Icon name="imagine" className="size-[18px]" weight={2.6} />
                   Type your own vision to recolour this world
                 </button>
               )}
@@ -198,16 +219,28 @@ export function Portal() {
           </div>
         </div>
 
+        <div
+          ref={rim}
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_#fff,0_0_0_3.5px_var(--color-sapphire),inset_0_0_0_1px_rgb(255_255_255/.5)]"
+          style={{ width: "26vmax", height: "26vmax" }}
+        />
+
         {/* Before entering */}
+        <div aria-hidden className="p-hint pointer-events-none absolute inset-0">
+          <OrbitRing size="34vmax" tilt={0} className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+        </div>
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <span className="p-word-l display absolute right-[calc(50%+15.5vmax)] top-1/2 -translate-y-1/2 text-[clamp(2.6rem,9vw,9rem)] text-bone">
-            Step
+          {/* Outer spans place the words (above/below the lens on phones, either side on wider
+              screens); the inner spans are what GSAP slides away. */}
+          <span className="absolute bottom-[calc(50%+15vmax)] left-1/2 -translate-x-1/2 md:bottom-auto md:left-auto md:right-[calc(50%+15.5vmax)] md:top-1/2 md:translate-x-0 md:-translate-y-1/2">
+            <span className="p-word-l display block text-[clamp(2.3rem,7.6vw,7.8rem)] text-fg">Step</span>
           </span>
-          <span className="p-word-r display absolute left-[calc(50%+15.5vmax)] top-1/2 -translate-y-1/2 text-[clamp(2.6rem,9vw,9rem)] italic text-bone">
-            inside
+          <span className="absolute left-1/2 top-[calc(50%+15vmax)] -translate-x-1/2 md:left-[calc(50%+15.5vmax)] md:top-1/2 md:translate-x-0 md:-translate-y-1/2">
+            <span className="p-word-r display text-gradient block text-[clamp(2.3rem,7.6vw,7.8rem)]">inside</span>
           </span>
         </div>
-        <p className="p-hint pointer-events-none absolute inset-x-0 bottom-10 text-center font-mono text-[10.5px] uppercase tracking-[0.2em] text-bone/45">
+        <p className="p-hint label pointer-events-none absolute inset-x-0 bottom-10 text-center">
           Keep scrolling to enter
         </p>
       </div>

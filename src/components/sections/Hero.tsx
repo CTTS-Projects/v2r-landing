@@ -4,14 +4,17 @@ import { useRef } from "react";
 import { hero } from "@/lib/content";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { onIntroDone } from "@/lib/intro";
-import { AuraCanvas } from "../hero/AuraCanvas";
 import { VisionPrompt } from "../hero/VisionPrompt";
 import { SceneCard } from "../hero/SceneCard";
+import { HeroScene } from "../hero/HeroScene";
+import { WordCycle } from "../hero/WordCycle";
+import { Callout, type CalloutHandle } from "../hero/Callout";
 import { scrollToTarget } from "../SmoothScroll";
 import { useVision } from "../VisionContext";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+  const callout = useRef<CalloutHandle>(null);
   const { vision } = useVision();
 
   useGSAP(
@@ -20,27 +23,25 @@ export function Hero() {
       // Matches the CSS start state in globals.css (no flash before hydration).
       gsap.set(q(".hero-line > span"), { y: 0, yPercent: 115 });
       gsap.set(q(".hero-reveal"), { y: 24, opacity: 0 });
-      gsap.set(q(".hero-aura"), { scale: 1.12, opacity: 0 });
 
       const off = onIntroDone(() => {
         const tl = gsap.timeline();
-        tl.to(q(".hero-aura"), { scale: 1, opacity: 1, duration: 2.4, ease: "expo.out" }, 0)
-          .to(q(".hero-line > span"), { yPercent: 0, stagger: 0.09, duration: 1.4 }, 0.15)
+        tl.to(q(".hero-line > span"), { yPercent: 0, stagger: 0.09, duration: 1.4 }, 0.15)
           .to(q(".hero-reveal"), { y: 0, opacity: 1, stagger: 0.08, duration: 1.2 }, 0.55);
         if (prefersReducedMotion()) tl.progress(1);
       });
 
-      // Scroll-out: the copy drifts up and fades, the orb sinks back.
+      // Scroll-out: the copy drifts up and fades.
       gsap.to(q(".hero-copy"), {
         yPercent: -18,
         opacity: 0,
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
-      gsap.to(q(".hero-aura-wrap"), {
-        scale: 1.18,
-        yPercent: 12,
-        opacity: 0.25,
+
+      // The figure holds its place a little longer than the copy, then follows it out.
+      gsap.to(q(".hero-figure"), {
+        yPercent: 14,
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
@@ -54,55 +55,48 @@ export function Hero() {
     <section
       id="top"
       ref={root}
-      data-tone="dark"
-      data-chapter="00 · Imagine"
-      className="relative min-h-[100svh] overflow-hidden bg-ink text-bone lg:h-[100svh] lg:min-h-[680px]"
+      data-tone="azure"
+      className="relative min-h-[100svh] overflow-hidden text-fg lg:h-[100svh] lg:min-h-[680px]"
     >
-      <div className="hero-aura-wrap absolute inset-0">
-        <div className="hero-aura absolute inset-0">
-          <AuraCanvas />
-        </div>
+      {/* The figure: full-bleed behind the copy on wide screens, above it on phones and tablets */}
+      <div className="hero-figure absolute inset-x-0 top-0 h-[46svh] [mask-image:linear-gradient(#000_78%,transparent)] md:h-[52svh] lg:h-full lg:[mask-image:none]">
+        <HeroScene className="absolute inset-0 h-full w-full" onPin={(x, y) => callout.current?.pin(x, y)} />
+        {!vision && <Callout ref={callout} />}
       </div>
-      {/* Legibility wash */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,11,10,.35)_0%,transparent_30%,transparent_55%,rgba(12,11,10,.85)_100%)]" />
 
-      <div className="hero-copy container-x relative flex min-h-[100svh] flex-col justify-end pb-[clamp(2rem,6vh,4.5rem)] pt-28 lg:h-full lg:min-h-0">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-[58rem] flex-col gap-7">
-            <p className="hero-reveal eyebrow text-bone/60">{hero.eyebrow}</p>
-            <h1 className="display text-[clamp(3.2rem,8.8vw,9.5rem)]">
-              <span className="hero-line line-mask">
-                <span>
-                  Turn <em className="text-[var(--m1)] transition-colors duration-[1.6s]">imagination</em>
-                </span>
+      <div className="hero-copy container-x relative flex min-h-[100svh] flex-col justify-start pb-20 pt-[42svh] md:pt-[50svh] lg:h-full lg:min-h-0 lg:justify-center lg:pb-16 lg:pt-28">
+        <div className="flex max-w-[46rem] flex-col gap-6 lg:gap-8">
+          <h1 className="display text-[clamp(2.7rem,6.3vw,7.2rem)]">
+            <span className="sr-only">Turn imagination into experience.</span>
+            <span aria-hidden className="hero-line line-mask">
+              <span>
+                Turn <WordCycle words={hero.words} className="text-vision" />
               </span>
-              <span className="hero-line line-mask">
-                <span>into experience.</span>
-              </span>
-            </h1>
-            <p className="hero-reveal max-w-xl text-[clamp(1rem,1.2vw,1.15rem)] leading-relaxed text-bone/65">{hero.body}</p>
-            <VisionPrompt />
-          </div>
-
-          <div className="hidden lg:block">
-            <SceneCard />
-          </div>
+            </span>
+            <span aria-hidden className="hero-line line-mask">
+              <span>into experience.</span>
+            </span>
+          </h1>
+          <p className="hero-reveal max-w-[33rem] text-[clamp(1rem,1.2vw,1.15rem)] leading-relaxed text-fg/85">{hero.body}</p>
+          <VisionPrompt />
         </div>
-        <div className="mt-6 lg:hidden">
+        <div className="mt-6 lg:absolute lg:bottom-10 lg:right-[var(--gutter)] lg:mt-0 lg:w-[340px]">
           <SceneCard />
         </div>
       </div>
 
       <button
         type="button"
-        onClick={() => scrollToTarget("#gap")}
-        className={`hero-reveal absolute bottom-8 right-[var(--gutter)] hidden items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.2em] text-bone/50 transition-colors hover:text-bone md:flex ${vision ? "lg:hidden" : ""}`}
+        onClick={() => scrollToTarget("#future")}
+        className={`hero-reveal label group absolute bottom-7 left-1/2 hidden -translate-x-1/2 items-center gap-3 transition-colors hover:text-fg lg:flex ${vision ? "lg:hidden" : ""}`}
       >
         Scroll to begin
-        <span className="relative block h-10 w-px overflow-hidden bg-bone/15">
-          <span className="absolute inset-x-0 top-0 h-1/2 animate-[cue_1.8s_var(--ease-in-out-quart)_infinite] bg-ember" />
-        </span>
-        <style>{`@keyframes cue{0%{transform:translateY(-100%)}100%{transform:translateY(200%)}}`}</style>
+        <svg viewBox="0 0 16 28" className="h-7 w-4 text-cornflower" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+          <path d="M8 2v23" opacity="0.25" />
+          <path d="M8 2v23" pathLength={1} strokeDasharray="0.4 1" className="animate-[cue_2s_var(--ease-in-out-quart)_infinite]" />
+          <path d="M3 20.5l5 5 5-5" />
+        </svg>
+        <style>{`@keyframes cue{from{stroke-dashoffset:.4}to{stroke-dashoffset:-1}}`}</style>
       </button>
     </section>
   );

@@ -1,0 +1,17 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=block");
+:root { --ice: #e0e2ed; --powder: #ccd4e2; --sky: #a5b9cf; --azure: #6b8fb3; --cornflower: #436ca3; --cobalt: #093680; --sapphire: #032567; --royal: #021c4c; --navy: #06162f; --midnight: #0b121c; --muted: #414e64; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--powder); font-family: Geist, sans-serif; color: var(--midnight); -webkit-font-smoothing: antialiased; }
+.ab { position: relative; overflow: hidden; background: #fff; color: var(--midnight); margin: 40px; isolation: isolate; }
+.ab.blue { background: var(--sapphire); color: #fff; }
+/* Paper grain: under the artwork on white, over everything on blue */
+.ab::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(art/grain-ink.png) 0 0 / 256px; opacity: 0.16; }
+.ab.clean::before { display: none; }
+.ab.blue::before { background-image: url(art/grain-white.png); opacity: 0.13; }
+.abs { position: absolute; }
+.d { font-weight: 660; letter-spacing: -0.048em; line-height: 0.93; }
+.s { color: var(--cornflower); }
+.blue .s { color: var(--sky); }
+.m { font-family: "Geist Mono", monospace; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; }
+.visor { display: inline-block; aspect-ratio: 100 / 48; background: currentColor; -webkit-mask: var(--v) center / contain no-repeat; mask: var(--v) center / contain no-repeat; }
+:root { --v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='10 34 100 48'%3E%3Cpath d='M26 36H94A14 14 0 0 1 108 50V66A14 14 0 0 1 94 80H83.5C75.8 80 73.1 75.6 70.6 71.6C68.4 68 65 65.4 60 65.4C55 65.4 51.6 68 49.4 71.6C46.9 75.6 44.2 80 36.5 80H26A14 14 0 0 1 12 66V50A14 14 0 0 1 26 36Z'/%3E%3C/svg%3E"); }

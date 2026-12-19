@@ -1,7 +1,16 @@
 /**
  * All site copy lives here so it can be edited without touching components.
+ * The home page carries one idea per section; detail belongs on /platform and /about.
  * Spelling: British English (visualise, personalised, organisations).
  */
+
+import type { StaticImageData } from "next/image";
+import vrRedShirt from "@/assets/future/vr-red-shirt.jpg";
+import vrAndroid from "@/assets/future/vr-android.jpg";
+import vrWarmLight from "@/assets/future/vr-warm-light.jpg";
+import vrYoungLearner from "@/assets/future/vr-young-learner.jpg";
+import vrReachingOut from "@/assets/future/vr-reaching-out.jpg";
+import vrStudio from "@/assets/future/vr-studio.jpg";
 
 export const site = {
   name: "Vision to Reality",
@@ -16,16 +25,16 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Journey", href: "#journey" },
-  { label: "Platform", href: "#platform" },
-  { label: "Who it’s for", href: "#audiences" },
-  { label: "Why us", href: "#difference" },
-  { label: "Vision", href: "#vision" },
+  { label: "How it works", href: "/#journey" },
+  { label: "Platform", href: "/platform" },
+  { label: "Who it’s for", href: "/platform#audiences" },
+  { label: "About", href: "/about" },
 ];
 
 export const hero = {
-  eyebrow: "AI-powered human transformation",
-  body: "Describe a goal, a dream or a meditative intention in one sentence. We turn it into an immersive world you can step inside, so the future stops feeling abstract and starts feeling familiar.",
+  /** The headline rolls through these: "Turn … into experience." The first is the one search engines and screen readers get. */
+  words: ["imagination", "ambition", "intention", "a thought"],
+  body: "Describe a goal in one sentence. We turn it into an immersive world you can step inside.",
   suggestions: [
     "Leading my team with calm confidence",
     "Crossing the finish line of my first marathon",
@@ -59,8 +68,6 @@ export const problem = {
     "stay",
     "*abstract.*",
   ],
-  vague: { lead: "A dream that only exists as a vague thought", end: "is easy to postpone." },
-  vivid: { lead: "A dream you can see, step into and feel", end: "is much harder to walk away from." },
 };
 
 export const journey = [
@@ -68,64 +75,126 @@ export const journey = [
     n: "01",
     title: "Imagine",
     headline: "Say what you want to see.",
-    body: "Type a goal, a dream or a meditative intention. One honest sentence is enough to begin. No design skills, no headset required.",
+    body: "Describe a goal, a dream or a moment of calm in one sentence. No headset needed to start.",
   },
   {
     n: "02",
     title: "Visualise",
     headline: "AI builds your world.",
-    body: "Your words become an immersive scene: the place, the light and the sound of the moment you’re working toward.",
+    body: "AI turns your words into a scene with its own place, light and sound.",
   },
   {
     n: "03",
     title: "Step inside",
     headline: "See it. Feel it.",
-    body: "Enter your vision in virtual reality. Guided visualisation and future-self conditioning make the outcome feel familiar instead of far away.",
+    body: "Enter it in virtual reality, until the outcome starts to feel familiar.",
   },
   {
     n: "04",
     title: "Align",
     headline: "Become who it requires.",
-    body: "Personalised AI coaching challenges limiting patterns and closes the distance between how you act today and who you’re becoming.",
+    body: "Personalised AI coaching works on the patterns that hold you back.",
   },
   {
     n: "05",
     title: "Reinforce",
     headline: "Repeat until it’s real.",
-    body: "Short daily sessions, habit tracking and focus rituals turn one powerful moment into a way of living.",
+    body: "Short daily sessions and habit tracking make the change last.",
   },
 ];
+
+export type FutureShot = {
+  image: StaticImageData;
+  alt: string;
+  caption: string;
+  /** object-position for the 4:5 crop every card uses */
+  focus: string;
+  credit: { name: string; url: string };
+};
+
+/**
+ * Photos are from Unsplash, free under the Unsplash License (no attribution required,
+ * credited anyway). They show people and an android using VR, not V2R customers,
+ * so captions describe what V2R enables rather than quoting anyone.
+ */
+export const future = {
+  eyebrow: "Already here",
+  body: "Virtual reality has reached homes, classrooms and boardrooms. We use it to build your future.",
+  shots: [
+    {
+      image: vrRedShirt,
+      alt: "A man in a red shirt wearing a VR headset, standing barefoot on a wooden platform against a misty sky",
+      caption: "Rehearse the moment before it arrives.",
+      focus: "50% 30%",
+      credit: { name: "Godfred Kwakye", url: "https://unsplash.com/photos/a-man-wearing-a-vr-headset-stands-on-a-platform--6aWXUlX7h0" },
+    },
+    {
+      image: vrAndroid,
+      alt: "An android-style head wearing a virtual reality headset",
+      caption: "Human intention, machine intelligence.",
+      focus: "34% 50%",
+      credit: { name: "Liam Charmer", url: "https://unsplash.com/photos/black-and-gray-robot-with-goggles-UzsTbtEZh0U" },
+    },
+    {
+      image: vrYoungLearner,
+      alt: "A boy wearing a glowing VR headset at home",
+      caption: "The next generation learns by stepping inside.",
+      focus: "74% 50%",
+      credit: { name: "Jessica Lewis", url: "https://unsplash.com/photos/boy-wearing-black-and-white-vr-headset-DeyfdybVQhA" },
+    },
+    {
+      image: vrStudio,
+      alt: "A woman in a creative studio using a VR headset at her desk, sticky notes in the foreground",
+      caption: "Teams rehearse tomorrow’s decisions today.",
+      focus: "92% 50%",
+      credit: { name: "Vitaly Gariev", url: "https://unsplash.com/photos/woman-explores-virtual-reality-with-hands-outstretched-XijVhfWmLz0" },
+    },
+  ] satisfies FutureShot[],
+};
+
+/** The photos that open the Platform and About pages. */
+export const pagePhotos = {
+  platform: {
+    image: vrReachingOut,
+    alt: "A young woman in a VR headset reaching out with both hands",
+    caption: "Ambition you can reach out and touch.",
+    focus: "45% 50%",
+    credit: { name: "Vitaly Gariev", url: "https://unsplash.com/photos/young-woman-wearing-vr-headset-and-reaching-out-f0BJ6TXXtuM" },
+  },
+  about: {
+    image: vrWarmLight,
+    alt: "A woman wearing a VR headset and headphones, lit in warm orange light",
+    caption: "Feel it in the first person.",
+    focus: "61% 50%",
+    credit: { name: "Nicolas Arnold", url: "https://unsplash.com/photos/a-woman-wearing-a-pair-of-virtual-glasses--hcfzUuQ3uw" },
+  },
+} satisfies Record<string, FutureShot>;
 
 export const pillars = [
   {
     title: "Personalised AI coaching",
     tag: "Coaching",
     body: "A coach that knows the vision you’re building, and checks in on the habits that get you there.",
-    hue: "ember",
   },
   {
     title: "Immersive visualisation",
     tag: "VR & audio",
     body: "Prompt-to-VR scenes, guided sessions and immersive audio that let you rehearse the future in the first person.",
-    hue: "dusk",
   },
   {
     title: "Habit transformation",
     tag: "Behaviour",
     body: "Behavioural systems built on repetition and focus: tracked, nudged and reinforced every day.",
-    hue: "sage",
   },
   {
     title: "Leadership development",
     tag: "Leaders",
     body: "Rehearse the conversations, decisions and presence leadership asks of you before the moment arrives.",
-    hue: "gold",
   },
   {
     title: "Enterprise learning",
     tag: "Organisations",
     body: "Experiential programmes for teams, schools and institutions, delivered at scale with progress you can see.",
-    hue: "tide",
   },
 ] as const;
 
@@ -134,7 +203,7 @@ export const audiences = [
     id: "individuals",
     label: "Individuals",
     headline: "Your goals, made visible.",
-    body: "For anyone seeking transformation from the inside out: entrepreneurs, creators, athletes, students and high performers who are done keeping their ambitions abstract.",
+    body: "For anyone ready to change from the inside out: entrepreneurs, executives, creators, athletes and students.",
     points: [
       "Daily guided visualisation built from your own words",
       "Future-self conditioning and identity alignment",
@@ -187,28 +256,11 @@ export const audiences = [
   },
 ];
 
-export const personas = [
-  "Entrepreneurs",
-  "Professionals",
-  "Executives",
-  "Creators",
-  "Students",
-  "Athletes",
-  "Innovators",
-  "Visionaries",
-  "Leaders",
-  "Wellness communities",
-  "Faith-based communities",
-  "High performers",
-  "Purpose-driven people",
-];
-
 export const difference = {
   rows: [
     { info: "You read about the life you want.", trans: "You step inside it." },
     { info: "Generic advice written for everyone.", trans: "Experiences built from your own words." },
     { info: "Motivation that fades by Monday.", trans: "Habits reinforced every single day." },
-    { info: "Progress you hope for.", trans: "A future you can already see yourself living." },
   ],
   outcomes: [
     "think differently",
@@ -223,10 +275,9 @@ export const difference = {
 export const vision = {
   statement:
     "We’re building the world’s leading human transformation ecosystem, where anyone can turn a thought into a visual reality.",
-  serving: ["Individuals", "Educational institutions", "Corporations", "Governments", "Communities"],
   purpose: [
     "Vision to Reality exists to close the gap between intention and action.",
-    "We give people and organisations a way to make the future feel real before it happens, so transformation isn’t something you hope for, but something you can already see yourself living.",
+    "A dream that stays vague is easy to postpone. One you can see, step into and feel is much harder to walk away from.",
   ],
   quote: "Your reality changes when your mind changes.",
   focus: [

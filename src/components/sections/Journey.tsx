@@ -5,8 +5,13 @@ import { journey } from "@/lib/content";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { align, portal, rise, scatter, seed, sphere, type Shape } from "../journey/shapes";
 import { scrollToTarget } from "../SmoothScroll";
+import { SectionHeader } from "../SectionHeader";
+import { Icon, type IconName } from "../Icon";
+import { OrbitRing } from "../Engraved";
 
 const STEPS = journey.length; // 5 steps, 6 shapes (starts as a scattered thought)
+
+const STEP_ICONS: IconName[] = ["imagine", "visualise", "inside", "align", "reinforce"];
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -25,7 +30,7 @@ export function Journey() {
       stRef.current = ScrollTrigger.create({
         trigger: q(".j-stage")[0],
         start: "top top",
-        end: `+=${STEPS * 100}%`,
+        end: `+=${STEPS * 70}%`,
         pin: true,
         scrub: true,
         onUpdate: (self) => {
@@ -37,13 +42,6 @@ export function Journey() {
             el.style.setProperty("--fill", String(Math.max(0, Math.min(1, t - k))));
           });
         },
-      });
-
-      gsap.from(q(".j-head > *"), {
-        y: 40,
-        opacity: 0,
-        stagger: 0.1,
-        scrollTrigger: { trigger: q(".j-head")[0], start: "top 80%" },
       });
     },
     { scope: root },
@@ -147,12 +145,14 @@ export function Journey() {
       const scale = Math.min(w, h) * 0.44;
       const R = 110 * dpr;
       const R2 = R * R;
-      const size = Math.max(1.2, 1.5 * dpr);
+      const size = Math.max(1.5, 1.7 * dpr);
 
-      for (let pass = 0; pass < 2; pass++) {
-        ctx.fillStyle = pass === 0 ? "#ece5d8" : "#e58f5b";
-        const from = pass === 0 ? ACC : 0;
-        const to = pass === 0 ? N : ACC;
+      // Three passes: light-blue body, cobalt accents, and a few deep-blue sparks.
+      const SPARK = Math.round(ACC * 0.25);
+      for (let pass = 0; pass < 3; pass++) {
+        ctx.fillStyle = pass === 0 ? "#6b8fb3" : pass === 1 ? "#093680" : "#032567";
+        const from = pass === 0 ? ACC : pass === 1 ? SPARK : 0;
+        const to = pass === 0 ? N : pass === 1 ? ACC : SPARK;
         for (let i = from; i < to; i++) {
           const sd = seeds[i];
           let x = A.x[i] + (B.x[i] - A.x[i]) * e;
@@ -175,13 +175,13 @@ export function Journey() {
             sy += (dy / d) * f;
           }
 
-          let alpha = pass === 0 ? 0.62 + sd * 0.38 : 0.95;
+          let alpha = pass === 0 ? 0.7 + sd * 0.3 : 1;
           if (depthW > 0) {
             const z = sphere2D.z![i];
             alpha *= 1 - depthW * (0.75 - ((z / 0.78) * 0.5 + 0.5) * 0.75);
           }
           ctx.globalAlpha = alpha;
-          const s = pass === 1 ? size * 1.25 : size;
+          const s = pass === 0 ? size : size * 1.3;
           ctx.fillRect(sx, sy, s, s);
         }
       }
@@ -221,17 +221,16 @@ export function Journey() {
   };
 
   return (
-    <section id="journey" ref={root} data-tone="dark" data-chapter="02 · The journey" className="relative">
-      <div className="j-head container-x flex flex-col gap-8 pb-10 pt-32 md:flex-row md:items-end md:justify-between md:pt-44">
-        <div>
-          <p className="eyebrow">How it works</p>
-          <h2 className="h2 mt-6 max-w-[14ch]">
-            From a single thought to a lived <em className="serif-em text-ember">reality.</em>
-          </h2>
-        </div>
-        <p className="lede max-w-sm">
-          Five steps, one idea. Keep scrolling and watch a loose thought take shape. Move your cursor through it, too.
-        </p>
+    <section id="journey" ref={root} data-tone="azure" className="relative">
+      <div className="container-x pb-10 pt-28 md:pt-40">
+        <SectionHeader
+          eyebrow="How it works"
+          title={
+            <>
+              From a single thought to a lived <em className="text-gradient">reality.</em>
+            </>
+          }
+        />
       </div>
 
       <div className="j-stage relative h-[100svh] overflow-hidden">
@@ -247,19 +246,21 @@ export function Journey() {
                     on ? "translate-y-0 opacity-100 blur-0" : i < active ? "-translate-y-8 opacity-0 blur-sm" : "translate-y-8 opacity-0 blur-sm"
                   }`}
                 >
-                  <p className="font-mono text-[11px] tracking-[0.2em] text-ember">
-                    {s.n} <span className="text-muted">/ 0{STEPS}</span>
+                  <p className="flex items-center gap-4 font-mono text-[12px] font-medium tracking-[0.14em] text-cornflower">
+                    <Icon name={STEP_ICONS[i]} live={on} className="size-12" weight={1.7} />
+                    <span>
+                      {s.n} <span className="text-muted">/ 0{STEPS}</span>
+                    </span>
                   </p>
-                  <h3 className="display mt-4 text-[clamp(3rem,7.5vw,7.5rem)] italic">{s.title}</h3>
-                  <p className="mt-5 text-xl font-medium md:text-2xl">{s.headline}</p>
-                  <p className="lede mt-3 max-w-md">{s.body}</p>
+                  <h3 className="display mt-4 text-[clamp(2.6rem,6vw,6rem)]">{s.title}</h3>
+                  <p className="mt-6 max-w-md text-lg leading-relaxed text-muted md:text-xl">{s.body}</p>
                 </article>
               );
             })}
           </div>
 
           <div className="relative order-1 min-h-0 md:order-2">
-            <div aria-hidden className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(229,143,91,.14),transparent)] blur-2xl" />
+            <OrbitRing size="min(100%,78vh)" tilt={0} className="left-1/2 top-1/2 aspect-square !h-auto -translate-x-1/2 -translate-y-1/2 opacity-40" />
             <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
           </div>
         </div>
@@ -277,7 +278,7 @@ export function Journey() {
                 aria-label={`Go to step ${s.n}: ${s.title}`}
               >
                 <span className="relative block h-px overflow-hidden bg-line">
-                  <span className="absolute inset-0 origin-left bg-ember" style={{ transform: "scaleX(var(--fill))" }} />
+                  <span className="absolute inset-0 origin-left bg-gradient-to-r from-cornflower to-sky" style={{ transform: "scaleX(var(--fill))" }} />
                 </span>
                 <span
                   className={`mt-3 block font-mono text-[10.5px] uppercase tracking-[0.18em] transition-colors ${

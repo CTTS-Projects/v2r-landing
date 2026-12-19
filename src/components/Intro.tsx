@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DESCRIPTOR, MARK, WORDMARK } from "@/lib/brand";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { markIntroDone } from "@/lib/intro";
 
 /**
- * A short (~1.7s) curtain: a counter fills while "Vision" turns into "Reality",
- * then the curtain lifts. Shown once per browser session.
+ * The logo assembling itself (~2s): the head is drawn, the visor drops into place, V2R slides out
+ * from behind it, then the curtain lifts on the hero. Shown once per browser session.
  */
 export function Intro() {
   const root = useRef<HTMLDivElement>(null);
@@ -33,30 +34,23 @@ export function Intro() {
     }
 
     const q = gsap.utils.selector(root);
-    const counter = { v: 0 };
-    const num = q(".intro-num")[0] as HTMLElement;
-
-    // SSR renders the words at translateY(110%); hand that offset to yPercent so tweens own it.
-    gsap.set(q(".intro-word-a, .intro-word-b"), { y: 0, yPercent: 110 });
-    const tl = gsap.timeline({ defaults: { ease: "expo.inOut" } });
-    tl.to(q(".intro-word-a"), { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.05)
-      .to(counter, {
-        v: 100,
-        duration: 1.25,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          if (num) num.textContent = String(Math.round(counter.v)).padStart(3, "0");
-        },
-      }, 0)
-      .to(q(".intro-bar"), { scaleX: 1, duration: 1.25, ease: "power2.inOut" }, 0)
-      .to(q(".intro-word-a"), { yPercent: -110, duration: 0.7 }, 0.95)
-      .to(q(".intro-word-b"), { yPercent: 0, duration: 0.7 }, 0.95)
+    gsap.set(q(".in-svg"), { opacity: 1 });
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    tl.fromTo(q(".in-dome"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.85, ease: "power3.inOut" }, 0)
+      .fromTo(q(".in-jaw"), { strokeDashoffset: -1 }, { strokeDashoffset: 0, duration: 0.85, ease: "power3.inOut" }, 0)
+      .fromTo(q(".in-visor"), { y: -44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 0.5)
+      .fromTo(q(".in-strap"), { scaleY: 0, transformOrigin: "50% 50%" }, { scaleY: 1, duration: 0.6 }, 0.72)
+      .fromTo(q(".in-glint"), { x: 0 }, { x: 160, duration: 0.95, ease: "power2.inOut" }, 0.72)
+      // The mark starts centred, then makes room for the letters.
+      .fromTo(q(".in-mark"), { x: 141.5 }, { x: 0, duration: 0.95, ease: "expo.inOut" }, 0.62)
+      .fromTo(q(".in-letter"), { x: -150, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, stagger: 0.06 }, 0.98)
+      .fromTo(q(".in-desc"), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 1.28)
       .add(() => {
         remember();
         markIntroDone();
-      }, 1.45)
-      .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.05 }, 1.45)
-      .to(q(".intro-inner"), { yPercent: -30, opacity: 0, duration: 0.9 }, 1.45)
+      }, 1.95)
+      .to(q(".in-svg"), { y: -70, opacity: 0, duration: 0.6, ease: "power3.in" }, 1.75)
+      .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.95, ease: "expo.inOut" }, 1.85)
       .add(() => setGone(true));
 
     // Strict mode runs this effect twice; killing is enough, the re-run restarts it.
@@ -68,29 +62,49 @@ export function Intro() {
   if (gone) return null;
 
   return (
-    <div
-      ref={root}
-      className="intro fixed inset-0 z-[80] flex items-center justify-center bg-ink text-bone"
-      style={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      aria-hidden
-    >
-      <div className="intro-inner flex w-[min(520px,80vw)] flex-col items-center gap-8">
-        <div className="display relative h-[1.1em] w-full overflow-hidden text-center text-[clamp(3.2rem,9vw,6.5rem)]">
-          <span className="intro-word-a block" style={{ transform: "translateY(110%)" }}>
-            Vision
-          </span>
-          <span className="intro-word-b absolute inset-0 block text-center italic text-ember" style={{ transform: "translateY(110%)" }}>
-            Reality
-          </span>
-        </div>
-        <div className="flex w-full items-center gap-4 font-mono text-[11px] tracking-[0.2em] text-bone/60">
-          <span>IMAGINE</span>
-          <span className="relative h-px flex-1 overflow-hidden bg-bone/15">
-            <span className="intro-bar absolute inset-0 origin-left bg-ember" style={{ transform: "scaleX(0)" }} />
-          </span>
-          <span className="intro-num tabular-nums text-bone">000</span>
-        </div>
-      </div>
+    <div ref={root} className="intro fixed inset-0 z-[80] flex items-center justify-center bg-bg text-sapphire" style={{ clipPath: "inset(0% 0% 0% 0%)" }} aria-hidden>
+      <svg viewBox="-4 -50 411 174" className="in-svg w-[min(440px,74vw)] overflow-visible" style={{ opacity: 0 }} fill="currentColor">
+        <defs>
+          <clipPath id="in-lens">
+            <path d={MARK.visor} />
+          </clipPath>
+          {/* Letters are revealed from behind the mark's right edge */}
+          <clipPath id="in-slot">
+            <rect x="128" y="0" width="290" height="124" />
+          </clipPath>
+          {/* Strokes drawn along the head's centre line, cut to the logo's exact shape */}
+          <clipPath id="in-dome">
+            <path d={MARK.dome} />
+          </clipPath>
+          <clipPath id="in-jaw">
+            <path d={MARK.jaw} />
+          </clipPath>
+        </defs>
+        <g className="in-mark">
+          <g fill="none" stroke="currentColor" strokeWidth="9">
+            <path className="in-dome" clipPath="url(#in-dome)" d="M14 40A50 50 0 0 1 106 40" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+            <path className="in-jaw" clipPath="url(#in-jaw)" d="M10 70A51 51 0 0 0 110 70" pathLength={1} strokeDasharray="1" strokeDashoffset="-1" />
+          </g>
+          <path className="in-strap" d={MARK.strapLeft} />
+          <path className="in-strap" d={MARK.strapRight} />
+          <g className="in-visor" style={{ opacity: 0 }}>
+            <path d={MARK.visor} />
+            <g clipPath="url(#in-lens)">
+              <path className="in-glint" d="M-40 92L-6 24H14L-20 92Z" fill="#fff" />
+            </g>
+          </g>
+        </g>
+        <g clipPath="url(#in-slot)">
+          {[WORDMARK.V, WORDMARK.two, WORDMARK.R].map((d) => (
+            <g key={d} transform="translate(144 18)">
+              <path className="in-letter" d={d} style={{ opacity: 0 }} />
+            </g>
+          ))}
+          <g transform="translate(144 90.5)">
+            <path className="in-desc" d={DESCRIPTOR.d} style={{ opacity: 0 }} />
+          </g>
+        </g>
+      </svg>
     </div>
   );
 }

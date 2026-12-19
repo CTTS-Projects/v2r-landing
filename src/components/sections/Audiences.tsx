@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { audiences, personas } from "@/lib/content";
+import { useEffect, useRef, useState } from "react";
+import { audiences } from "@/lib/content";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { Marquee } from "../Marquee";
+import { SectionHeader } from "../SectionHeader";
+import { Icon, type IconName } from "../Icon";
 
 export function Audiences() {
   const root = useRef<HTMLElement>(null);
@@ -14,11 +15,16 @@ export function Audiences() {
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      gsap.from(q(".au-head > *"), { y: 50, opacity: 0, stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 70%" } });
       gsap.from(q(".au-tab"), { x: -30, opacity: 0, stagger: 0.07, scrollTrigger: { trigger: q(".au-tabs")[0], start: "top 80%" } });
     },
     { scope: root },
   );
+
+  // /platform#education opens that tab.
+  useEffect(() => {
+    const i = audiences.findIndex((item) => `#${item.id}` === window.location.hash);
+    if (i > 0) setActive(i);
+  }, []);
 
   // Content swap on tab change
   useGSAP(
@@ -46,14 +52,19 @@ export function Audiences() {
   const a = audiences[active];
 
   return (
-    <section id="audiences" ref={root} data-tone="dark" data-chapter="05 · Who it’s for" className="relative overflow-hidden pt-32 md:pt-44">
-      <div className="container-x">
-        <div className="au-head grid gap-8 md:grid-cols-12 md:items-end">
-          <p className="eyebrow md:col-span-12">Who it’s for</p>
-          <h2 className="h2 md:col-span-9">
-            For anyone ready to change, and the institutions that <em className="serif-em text-ember">help them.</em>
-          </h2>
-        </div>
+    <section id="audiences" ref={root} data-tone="white" className="relative overflow-hidden pt-28 md:pt-36">
+      {audiences.map((item) => (
+        <span key={item.id} id={item.id} aria-hidden className="absolute top-0" />
+      ))}
+      <div className="container-x relative">
+        <SectionHeader
+          eyebrow="Who it’s for"
+          title={
+            <>
+              For anyone ready to change, and the institutions that <em className="text-gradient">help them.</em>
+            </>
+          }
+        />
 
         <div className="mt-16 grid gap-10 md:mt-24 md:grid-cols-12 md:gap-8">
           <div role="tablist" aria-label="Audiences" aria-orientation="vertical" className="au-tabs flex gap-2 overflow-x-auto pb-2 md:col-span-4 md:flex-col md:gap-0 md:overflow-visible md:pb-0">
@@ -73,15 +84,17 @@ export function Audiences() {
                   onClick={() => setActive(i)}
                   onKeyDown={(e) => onKey(e, i)}
                   className={`au-tab group relative flex shrink-0 items-center gap-4 rounded-full border px-4 py-2.5 text-left transition-colors md:rounded-none md:border-0 md:border-t md:px-0 md:py-6 ${
-                    on ? "border-ember text-fg md:border-line" : "border-line text-muted hover:text-fg"
+                    on ? "chip-on md:border-line md:bg-transparent md:text-fg" : "border-line text-muted hover:text-fg"
                   }`}
                 >
-                  <span className="hidden font-mono text-[11px] md:inline">0{i + 1}</span>
-                  <span className={`text-sm transition-all duration-500 md:font-serif md:text-[2rem] md:leading-none ${on ? "md:translate-x-2 md:italic" : ""}`}>
+                  <Icon name={item.id as IconName} live={on} className="size-5 shrink-0 md:size-8" weight={1.9} />
+                  <span
+                    className={`text-sm transition-all duration-500 md:text-[1.7rem] md:font-semibold md:leading-none md:tracking-[-0.03em] ${on ? "md:translate-x-2 md:text-cornflower" : ""}`}
+                  >
                     {item.label}
                   </span>
                   <span
-                    className={`absolute -top-px left-0 hidden h-px bg-ember transition-all duration-700 ease-[var(--ease-out-expo)] md:block ${on ? "w-full" : "w-0"}`}
+                    className={`absolute -top-px left-0 hidden h-[2px] bg-gradient-to-r from-cobalt via-cornflower to-sky transition-all duration-700 ease-[var(--ease-out-expo)] md:block ${on ? "w-full" : "w-0"}`}
                   />
                 </button>
               );
@@ -93,19 +106,20 @@ export function Audiences() {
             role="tabpanel"
             id={`panel-${a.id}`}
             aria-labelledby={`tab-${a.id}`}
-            className="grain relative overflow-hidden rounded-[28px] border border-line bg-[radial-gradient(120%_120%_at_100%_0%,rgba(229,143,91,.18),transparent_55%),radial-gradient(90%_90%_at_0%_100%,rgba(123,108,166,.18),transparent_60%)] p-7 md:col-span-8 md:p-12"
+            className="glass relative overflow-hidden rounded-[32px] p-7 md:col-span-8 md:p-12"
           >
-            <span aria-hidden className="au-anim pointer-events-none absolute -right-4 -top-10 font-serif text-[16rem] italic leading-none text-fg/[0.04] md:text-[22rem]">
-              0{active + 1}
+            {/* The audience's icon, engraved large into the card */}
+            <span key={a.id} aria-hidden className="pointer-events-none absolute -bottom-16 -right-10 hidden text-cornflower/[0.13] md:block">
+              <Icon name={a.id as IconName} live className="size-96" weight={0.7} />
             </span>
-            <p className="au-anim font-mono text-[10.5px] uppercase tracking-[0.18em] text-ember">{a.label}</p>
-            <h3 className="au-anim display mt-6 max-w-[16ch] text-[clamp(2.2rem,4.4vw,4.25rem)]">{a.headline}</h3>
-            <p className="au-anim lede mt-6 max-w-xl">{a.body}</p>
-            <ul className="mt-10 grid gap-3">
+            <p className="au-anim label relative text-cornflower">{a.label}</p>
+            <h3 className="au-anim display relative mt-6 max-w-[16ch] text-[clamp(2rem,3.8vw,3.75rem)]">{a.headline}</h3>
+            <p className="au-anim lede relative mt-6 max-w-xl">{a.body}</p>
+            <ul className="relative mt-10 grid gap-3">
               {a.points.map((pt) => (
                 <li key={pt} className="au-anim flex items-start gap-4 border-t border-line pt-4 text-[15px] md:text-base">
-                  <svg viewBox="0 0 16 16" className="mt-1 size-3.5 shrink-0 text-ember" aria-hidden>
-                    <path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  <svg viewBox="0 0 16 16" className="mt-1 size-3.5 shrink-0 text-cornflower" aria-hidden>
+                    <path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="1.8" />
                   </svg>
                   {pt}
                 </li>
@@ -115,10 +129,6 @@ export function Audiences() {
         </div>
       </div>
 
-      <div className="mt-28 border-y border-line py-8 md:mt-40 md:py-10">
-        <Marquee items={personas} className="display text-[clamp(2rem,5vw,4.5rem)] italic" />
-        <Marquee items={[...personas].reverse()} direction={-1} speed={30} className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted md:mt-4" />
-      </div>
     </section>
   );
 }

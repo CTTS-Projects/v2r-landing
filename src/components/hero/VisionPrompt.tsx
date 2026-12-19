@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/lib/content";
 import { useVision } from "../VisionContext";
+import { VisorGlyph } from "../Icon";
 
 /** The prompt bar: a typewriter placeholder cycles example visions until you type your own. */
 export function VisionPrompt() {
@@ -53,18 +54,15 @@ export function VisionPrompt() {
     inputRef.current?.blur();
   };
 
-  const chips = hero.suggestions.slice(0, 3);
+  const chips = hero.suggestions.slice(0, 2);
 
   return (
     <div className="hero-reveal w-full max-w-[640px]">
       <form
         onSubmit={onSubmit}
-        className="group/prompt relative flex items-center gap-2 rounded-full border border-bone/15 bg-ink/45 p-1.5 pl-5 shadow-[0_20px_60px_-20px_rgba(0,0,0,.6)] backdrop-blur-xl transition-colors focus-within:border-ember/60"
+        className="glass glass-blur group/prompt flex items-center gap-3 rounded-full p-1.5 pl-5 transition-shadow duration-500 shadow-none focus-within:shadow-[0_0_0_1.5px_var(--color-cobalt)]"
       >
-        <span aria-hidden className="relative flex size-2 shrink-0">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-ember/70" />
-          <span className="relative inline-flex size-2 rounded-full bg-ember" />
-        </span>
+        <VisorGlyph className="w-[22px] shrink-0 text-cornflower" />
         <label htmlFor="vision-input" className="sr-only">
           Describe your vision
         </label>
@@ -78,40 +76,46 @@ export function VisionPrompt() {
             onBlur={() => setFocused(false)}
             maxLength={140}
             autoComplete="off"
-            className="peer relative z-10 w-full bg-transparent py-3 text-[15px] text-bone outline-none placeholder:text-transparent md:text-base"
+            className="peer relative z-10 w-full bg-transparent py-3 text-[15px] text-fg outline-none placeholder:text-transparent md:text-base"
             placeholder="Describe your vision"
           />
           {!value && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-[15px] text-bone/45 md:text-base"
+              className="pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden text-[15px] text-fg/60 md:text-base"
             >
-              {focused ? "Describe the future you want to step into…" : ghost}
-              {!focused && <span className="ml-0.5 inline-block h-[1.1em] w-px animate-pulse bg-bone/60" />}
+              {/* When the text is wider than the field, its start slides out of view and the caret stays in. */}
+              {focused ? (
+                <span className="mr-auto min-w-0 truncate">Describe the future you want to step into…</span>
+              ) : (
+                <span className="mr-auto flex shrink-0 items-center whitespace-pre">
+                  {ghost}
+                  <span className="ml-0.5 inline-block h-[1.1em] w-[1.5px] animate-[caret_1.1s_steps(1)_infinite] bg-cobalt" />
+                </span>
+              )}
             </span>
           )}
         </div>
         <button
           type="submit"
           data-cursor="Render"
-          className="group/btn relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-bone px-5 py-3 text-sm font-medium text-ink transition-transform active:scale-95"
+          className="btn btn-primary group/btn shrink-0 px-5 py-3"
         >
-          <span className="absolute inset-0 translate-y-full rounded-full bg-ember transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/btn:translate-y-0" />
-          <span className="relative">Visualise</span>
-          <svg aria-hidden viewBox="0 0 16 16" className="relative size-3.5 transition-transform duration-500 group-hover/btn:translate-x-0.5">
+          <span>Visualise</span>
+          <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 transition-transform duration-500 group-hover/btn:translate-x-0.5">
             <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </button>
       </form>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 pl-1">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone/40">{vision ? "Try another" : "Or try"}</span>
+        <span className="label">{vision ? "Try another" : "Or try"}</span>
         {chips.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => submit(c)}
-            className="rounded-full border border-bone/12 px-3 py-1.5 text-xs text-bone/65 transition-colors hover:border-ember/50 hover:text-bone"
+            className="chip text-xs"
           >
             {c}
           </button>

@@ -4,7 +4,7 @@ import { mulberry32 } from "@/lib/moods";
  * Point clouds for the journey morph. Each shape returns N points in roughly [-1, 1].
  * The first `accent` indices are reserved for the meaningful part of the shape
  * (the seed, the light in the doorway, the overlap, the last step) so those
- * particles carry the ember colour through every transition.
+ * particles carry the accent colour through every transition.
  * The sphere is 3D and is rotated per frame, so it also gets z.
  */
 

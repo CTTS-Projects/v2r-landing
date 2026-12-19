@@ -1,23 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/lib/content";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Cursor } from "@/components/Cursor";
 import { Intro } from "@/components/Intro";
+import { Atmosphere } from "@/components/Engraved";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const instrument = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
-  display: "swap",
-});
+
+/**
+ * Public origin for absolute URLs (share image, canonical). Set NEXT_PUBLIC_SITE_URL once the
+ * real domain is live; until then Vercel's production URL is used, then the old site's URL.
+ */
+const origin =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : site.url);
+
+/** Previews stay out of search results until the real domain is configured. */
+const indexable = Boolean(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(origin),
+  robots: indexable ? undefined : { index: false, follow: false },
   title: {
     default: `${site.name} | AI-powered personal transformation`,
     template: `%s | ${site.name}`,
@@ -26,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name}: turn imagination into experience`,
     description: site.description,
-    url: site.url,
+    url: origin,
     siteName: site.name,
     type: "website",
   },
@@ -38,28 +44,29 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0a",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`is-loading ${geist.variable} ${geistMono.variable} ${instrument.variable}`} suppressHydrationWarning>
-      <body data-tone="dark">
+    <html lang="en-GB" className={`is-loading ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body data-tone="azure">
         <noscript>
-          <style>{`html.is-loading,html.is-loading body{overflow:auto}.intro{display:none!important}.hero-reveal,.hero-line>span,.hero-aura{opacity:1!important;transform:none!important}`}</style>
+          <style>{`html.is-loading,html.is-loading body{overflow:auto}.intro{display:none!important}.hero-reveal,.hero-line>span{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <a
           href="#main"
-          className="sr-only-focusable fixed left-4 top-4 z-[110] rounded-full bg-bone px-4 py-2 text-sm text-ink"
+          className="sr-only-focusable fixed left-4 top-4 z-[110] rounded-full bg-cobalt px-4 py-2 text-sm font-medium text-white"
         >
           Skip to content
         </a>
+        <Atmosphere />
+        <div aria-hidden className="grain-overlay" />
         <SmoothScroll />
         <Intro />
         {children}
         <Cursor />
-        <div aria-hidden className="grain-overlay" />
       </body>
     </html>
   );
