@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import postgres from "postgres";
 
-/** Set by the database you connect on Vercel. Neon uses the first name, some others the second. */
+/** Set by the database you connect on Vercel. Neon uses the first name, Supabase the second. */
 const databaseUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
 export const hasDatabase = () => Boolean(databaseUrl());
@@ -63,7 +63,49 @@ const SCHEMA = `
     at timestamptz not null default now()
   );
   create index if not exists attempts_bucket on attempts (bucket, at);
+
+  -- Supabase can offer tables to the public through its web API. With row-level security on and
+  -- no rules allowing anyone in, only this site's own connection can read them.
+  do $$
+  declare name text;
+  begin
+    for name in
+      select relname from pg_class
+      where relnamespace = current_schema()::regnamespace and not relrowsecurity
+        and relname in ('waitlist_signups', 'admins', 'admin_sessions', 'admin_activity', 'attempts')
+    loop
+      execute format('alter table %I enable row level security', name);
+    end loop;
+  end $$;
 `;
+
+/**
+ * Reads the address each provider gives. Their extras (such as Supabase's "supa" and "pgbouncer")
+ * are dropped, because the database would refuse the connection over a setting it doesn't know.
+ * Anything not on this computer is always encrypted, even if the address forgets to ask.
+ */
+function connect(address: string) {
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    // Not the original error: it would put the address, password included, in the logs.
+    throw new Error("DATABASE_URL isn't a valid address. If the password has symbols in it, they need to be URL-encoded");
+  }
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname);
+  const strict = url.searchParams.get("sslmode") === "verify-full";
+  const bound = url.searchParams.get("channel_binding") === "require";
+  url.search = "";
+  return postgres(url.href, {
+    ssl: local ? false : strict ? "verify-full" : "require",
+    channel_binding: bound ? "require" : "prefer",
+    prepare: false, // works with every connection pooler, including Neon's and Supabase's
+    max: 5,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    onnotice: () => {},
+  });
+}
 
 let client: postgres.Sql | undefined;
 let ready: Promise<unknown> | undefined;
@@ -72,8 +114,7 @@ let ready: Promise<unknown> | undefined;
 export async function db() {
   const url = databaseUrl();
   if (!url) throw new Error("No database is connected (DATABASE_URL is not set)");
-  // prepare: false works with every connection pooler, including Neon's and Supabase's.
-  client ??= postgres(url, { prepare: false, max: 5, idle_timeout: 20, connect_timeout: 10, onnotice: () => {} });
+  client ??= connect(url);
   ready ??= client.unsafe(SCHEMA).catch((err) => {
     ready = undefined; // try again on the next request
     throw err;

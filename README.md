@@ -26,7 +26,7 @@ The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/mood
 4. **Redeploy**, so the new settings take effect.
 5. Open `/admin` and sign in. If something is still missing, the page says what.
 
-Any Postgres database works. The privacy notice names Vercel and Neon, so update it if you use others.
+**Supabase instead of Neon?** Create it from the same **Storage** tab. It sets `POSTGRES_URL`, which the site also reads. If you paste an address by hand, use the one called "Transaction pooler": the direct one doesn't work from Vercel. Then change "Neon" to "Supabase" in the privacy notice, in `src/lib/content.ts`.
 
 To run the site on your own computer with the same database, use `npx vercel link`, then `npx vercel env pull .env.local`. Sign-ups you make there go on the real list.
 
