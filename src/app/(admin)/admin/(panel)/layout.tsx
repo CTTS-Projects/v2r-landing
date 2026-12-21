@@ -49,7 +49,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             </p>
           </div>
         </aside>
-        <main id="main" className="min-w-0 px-5 pb-28 pt-7 md:px-8 lg:px-10 lg:pb-16 lg:pt-10">
+        <main id="main" className="ad-page min-w-0 px-5 pb-28 pt-7 md:px-8 lg:px-10 lg:pb-16 lg:pt-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

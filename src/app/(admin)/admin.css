@@ -7,7 +7,7 @@
   font-size: 15px;
   line-height: 1.5;
 }
-.ad main { overflow-x: visible; }
+.ad-page { overflow-x: visible; }
 
 .ad-card {
   border: 1px solid var(--line);

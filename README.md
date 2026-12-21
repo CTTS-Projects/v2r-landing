@@ -23,7 +23,7 @@ The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/mood
 1. **Import** the GitHub repository at <https://vercel.com/new>.
 2. **Add the database.** In the project, open **Storage**, create a **Neon** Postgres database and connect it. That sets `DATABASE_URL`. The tables are created the first time they're needed.
 3. **Add the owner's sign-in.** Under **Settings → Environment Variables**, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more).
-4. **Redeploy**, so the new settings take effect.
+4. **Redeploy**, so the new settings take effect. Until then, `/admin` shows a "Finish setting up" list of whatever is missing instead of the sign-in form.
 5. Open `/admin` and sign in. If something is still missing, the page says what.
 
 **Supabase instead of Neon?** Create it from the same **Storage** tab. It sets `POSTGRES_URL`, which the site also reads. If you paste an address by hand, use the one called "Transaction pooler": the direct one doesn't work from Vercel. Then change "Neon" to "Supabase" in the privacy notice, in `src/lib/content.ts`.

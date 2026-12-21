@@ -26,7 +26,7 @@ export function missingSetup() {
   return [
     !hasDatabase() && { name: "DATABASE_URL", hint: "Connect a Postgres database, such as Neon, in the project’s Storage tab. This is then set for you." },
     !email && { name: "ADMIN_EMAIL", hint: "The email address the owner signs in with." },
-    password.length < MIN_PASSWORD && { name: "ADMIN_PASSWORD", hint: `The owner’s password. At least ${MIN_PASSWORD} characters.` },
+    password.length < MIN_PASSWORD && { name: "ADMIN_PASSWORD", hint: password ? `This is set, but it’s too short. Use at least ${MIN_PASSWORD} characters.` : `The owner’s password. At least ${MIN_PASSWORD} characters.` },
   ].filter((item) => item !== false);
 }
 
