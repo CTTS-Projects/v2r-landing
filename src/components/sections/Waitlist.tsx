@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { joinWaitlist } from "@/app/actions";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { checkDetails, clean, splitPhone, type Country, type WaitlistErrors, type WaitlistField } from "@/lib/waitlist";
+import { checkDetails, clean, splitPhone, type Country, type WaitlistErrors, type WaitlistField, type WaitlistResult } from "@/lib/waitlist";
 import { ContourField, ContourSphere } from "../Engraved";
 import { Magnetic } from "../Magnetic";
 import { PageLink } from "../PageLink";
@@ -105,12 +104,14 @@ export function Waitlist({ countries }: { countries: Country[] }) {
 
     startTransition(async () => {
       try {
-        const result = await joinWaitlist(data);
+        const res = await fetch("/api/waitlist", { method: "POST", body: data });
+        if (!res.ok) throw new Error(`The waitlist answered ${res.status}`);
+        const result: WaitlistResult = await res.json();
         if (result.ok) return setJoined(result);
         showErrors(result.errors);
         setMessage(result.message ?? "");
       } catch {
-        setMessage("We couldn’t reach the server. Check your connection and try again.");
+        setMessage(navigator.onLine ? "We couldn’t send your details. Refresh the page and try again." : "You seem to be offline. Reconnect and try again.");
       }
     });
   };

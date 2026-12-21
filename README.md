@@ -33,7 +33,7 @@ To run the site on your own computer with the same database, use `npx vercel lin
 
 ## Waitlist
 
-The form asks for a full name, an email address and a phone number with its country code. The server action in [`src/app/actions.ts`](src/app/actions.ts) checks all three, including whether the number is valid for that country, then saves the sign-up to the database. Visitors only see "You're on the list" once it has been saved. The same email and number twice is kept once.
+The form asks for a full name, an email address and a phone number with its country code. It sends them to `/api/waitlist` ([`route.ts`](src/app/api/waitlist/route.ts)), which checks all three, including whether the number is valid for that country, then saves the sign-up to the database. Visitors only see "You're on the list" once it has been saved. The same email and number twice is kept once.
 
 The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), the saving is in [`src/lib/waitlist-server.ts`](src/lib/waitlist-server.ts), and the tables are in [`src/lib/db.ts`](src/lib/db.ts).
 
@@ -88,7 +88,7 @@ Every public page except `/brand` sits inside `components/Shell.tsx` (navigation
 | Step inside | `sections/Portal.tsx` | Pinned. A lens grows into a full parallax world, tinted by the visitor's vision. |
 | Platform | `sections/Platform.tsx`, `PillarList.tsx` | The five disciplines by name, with the description on a card that follows the cursor. Below, five audience tiles step down the palette. |
 | Why us | `sections/Difference.tsx` | Drag-to-compare "information vs transformation" (also works with arrow keys). |
-| Waitlist | `sections/Waitlist.tsx` | Server-action form: full name, email, and phone with country code. Guesses the visitor's country from their time zone. |
+| Waitlist | `sections/Waitlist.tsx` | Form: full name, email, and phone with country code. Guesses the visitor's country from their time zone. |
 
 Global pieces: `SmoothScroll` (Lenis + ScrollTrigger, and where to land on a new page), `ScrollDirector` (shifts the page's soft light by section and drifts the line-drawn decoration), `SectionHeader`, `PageHero` and `Closing` (the top and bottom of the inner pages), `Engraved` (line-drawn spheres, rings, contour fields and the fixed light field), `Icon` (the V2R icon family), `Logo`, `Cursor`, `Magnetic`, and the paper grain in `globals.css`.
 
