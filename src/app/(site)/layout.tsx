@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/lib/content";
 import { fontClass } from "@/lib/fonts";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -64,6 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Intro />
         {children}
         <Cursor />
+        {/* Counts visits, without cookies. The script only exists on Vercel, and the admin has its own layout, so it isn't counted. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

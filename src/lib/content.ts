@@ -329,16 +329,17 @@ export const privacy = {
     {
       title: "Who can see it",
       body: ["Only the people on our team who look after the waitlist can see your details. Two companies store or carry them for us, and may do so outside your country:"],
-      list: ["Vercel, which hosts this website and keeps short-term technical logs such as IP addresses", "Neon, which hosts the database the waitlist is kept in"],
+      list: ["Vercel, which hosts this website, counts visits to it and keeps short-term technical logs such as IP addresses", "Neon, which hosts the database the waitlist is kept in"],
     },
     {
       title: "How long we keep it",
       body: ["We keep your details while the waitlist is running. When early access ends we delete them, unless you’ve started using V2R by then. You can ask us to delete them sooner at any time."],
     },
     {
-      title: "Cookies",
+      title: "Cookies and counting visits",
       body: [
-        "This website sets no advertising or tracking cookies and has no analytics. While you visit, your browser remembers that you’ve seen the opening animation, so it doesn’t play twice. That’s forgotten when you close the tab.",
+        "We count visits with Vercel Web Analytics, to learn which pages people find useful. It notes the page, the site you came from, your rough location (such as your city), and your type of device and browser. It uses no cookies, forgets who’s who within a day, and is never linked to your name, your IP address or your place on the waitlist.",
+        "This website sets no advertising or tracking cookies. While you visit, your browser remembers that you’ve seen the opening animation, so it doesn’t play twice. That’s forgotten when you close the tab.",
         "Our own team’s sign-in page uses one cookie to keep them signed in.",
       ],
     },

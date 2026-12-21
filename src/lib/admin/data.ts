@@ -149,6 +149,14 @@ export async function getOverview(period: PeriodId) {
   };
 }
 
+/** How many joined since a moment, to set against the number of visitors. */
+export async function countJoinedSince(from: Date) {
+  await requireAdmin();
+  const sql = await db();
+  const [row] = await sql<{ total: number }[]>`select count(*)::int as total from waitlist_signups where created_at >= ${from}`;
+  return row.total;
+}
+
 /** The number beside "Sign-ups" in the menu. */
 export async function countNew() {
   await requireAdmin("viewer", { allowOldPassword: true });

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { count, plural, type PeriodId } from "@/lib/admin/shared";
 
-type Point = { start: string; total: number };
+/** `views` is a second figure, shown beside the first when a column is read. */
+type Point = { start: string; total: number; views?: number };
 
 const DAY = { day: "numeric", month: "short", timeZone: "UTC" } as const;
 const text = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).format(new Date(`${iso}T00:00:00Z`));
@@ -23,13 +24,15 @@ function axis(max: number) {
   return Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
 }
 
-/** Sign-ups over time, one column per day, week or month. */
-export function SignupChart({ series, period }: { series: Point[]; period: PeriodId }) {
+/** A count over time, one column per day, week or month. `one` names a single thing counted, such as "sign-up". */
+export function ColumnChart({ series, period, one }: { series: Point[]; period: PeriodId; one: string }) {
   const [at, setAt] = useState<number | null>(null);
   const ticks = axis(Math.max(...series.map((p) => p.total)));
   const top = ticks[ticks.length - 1];
   const every = Math.ceil(series.length / 7);
   const on = at === null ? null : series[at];
+  const title = `${one[0].toUpperCase()}${one.slice(1)}s`;
+  const hasViews = series.some((p) => p.views !== undefined);
 
   const move = (e: React.KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -44,7 +47,7 @@ export function SignupChart({ series, period }: { series: Point[]; period: Perio
       <div
         tabIndex={0}
         role="group"
-        aria-label="Sign-ups over time. Use the left and right arrow keys to read each column."
+        aria-label={`${title} over time. Use the left and right arrow keys to read each column.`}
         onKeyDown={move}
         onBlur={() => setAt(null)}
         onPointerLeave={() => setAt(null)}
@@ -73,7 +76,8 @@ export function SignupChart({ series, period }: { series: Point[]; period: Perio
                 transform: `translateX(-${Math.min(92, Math.max(8, ((at + 0.5) / series.length) * 100))}%)`,
               }}
             >
-              <strong className="block text-sm font-semibold text-white">{plural(on.total, "sign-up")}</strong>
+              <strong className="block text-sm font-semibold text-white">{plural(on.total, one)}</strong>
+              {on.views !== undefined && <span className="block">{plural(on.views, "page view")}</span>}
               {names(on.start, period).full}
             </div>
           )}
@@ -89,12 +93,13 @@ export function SignupChart({ series, period }: { series: Point[]; period: Perio
       </div>
       <details className="mt-4 text-sm">
         <summary className="w-fit cursor-pointer rounded font-medium text-cobalt">Show as a table</summary>
-        <div tabIndex={0} role="region" aria-label="Sign-ups over time, as a table" className="mt-3 max-h-64 overflow-y-auto rounded-xl border border-line">
+        <div tabIndex={0} role="region" aria-label={`${title} over time, as a table`} className="mt-3 max-h-64 overflow-y-auto rounded-xl border border-line">
           <table className="ad-table">
             <thead>
               <tr>
                 <th>When</th>
-                <th className="!text-right">Sign-ups</th>
+                <th className="!text-right">{title}</th>
+                {hasViews && <th className="!text-right">Page views</th>}
               </tr>
             </thead>
             <tbody>
@@ -102,6 +107,7 @@ export function SignupChart({ series, period }: { series: Point[]; period: Perio
                 <tr key={p.start}>
                   <td>{names(p.start, period).full}</td>
                   <td className="text-right tabular-nums">{count(p.total)}</td>
+                  {hasViews && <td className="text-right tabular-nums">{count(p.views ?? 0)}</td>}
                 </tr>
               ))}
             </tbody>

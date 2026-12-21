@@ -7,6 +7,7 @@ import { AdminIcon, type AdminIconName } from "./AdminIcon";
 
 const ITEMS: { label: string; href: string; icon: AdminIconName; owner?: boolean }[] = [
   { label: "Overview", href: "/admin", icon: "overview" },
+  { label: "Analytics", href: "/admin/analytics", icon: "chart" },
   { label: "Sign-ups", href: "/admin/signups", icon: "people" },
   { label: "Activity", href: "/admin/activity", icon: "activity" },
   { label: "Team", href: "/admin/team", icon: "team", owner: true },

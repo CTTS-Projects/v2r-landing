@@ -90,3 +90,8 @@ export const readPeriod = (query: Query): PeriodId => {
 
 export const count = (n: number) => n.toLocaleString("en-GB");
 export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
+/** One number as a share of another: "3.4%", "27%". */
+export const share = (part: number, whole: number) => {
+  const percent = whole ? Math.min(100, (part / whole) * 100) : 0;
+  return `${percent.toLocaleString("en-GB", { maximumFractionDigits: percent < 10 ? 1 : 0 })}%`;
+};

@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ActivityList } from "@/components/admin/ActivityList";
 import { AdminIcon } from "@/components/admin/AdminIcon";
-import { SignupChart } from "@/components/admin/SignupChart";
+import { BarList } from "@/components/admin/BarList";
+import { ColumnChart } from "@/components/admin/ColumnChart";
+import { Change, Figure } from "@/components/admin/Figure";
+import { PeriodNav } from "@/components/admin/PeriodNav";
 import { StageMark } from "@/components/admin/StageMark";
+import { getTraffic } from "@/lib/admin/analytics";
 import { getOverview, listActivity, listSignUps } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/admin/session";
-import { canEdit, count, filtersToQuery, PERIODS, readFilters, readPeriod, STAGES, type PeriodId, type Query } from "@/lib/admin/shared";
+import { canEdit, count, filtersToQuery, PERIODS, readFilters, readPeriod, share, STAGES, type PeriodId, type Query } from "@/lib/admin/shared";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -14,10 +19,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const admin = await requireAdmin();
   const period = readPeriod(await searchParams);
   const [data, latest, activity] = await Promise.all([getOverview(period), listSignUps(readFilters({})), listActivity(1, 6)]);
-
-  const share = (n: number) => (data.total ? Math.round((n / data.total) * 100) : 0);
-  const change = data.before ? Math.round(((data.inPeriod - data.before) / data.before) * 100) : null;
-  const most = data.topCountries[0]?.total ?? 1;
 
   return (
     <>
@@ -55,7 +56,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   <StageMark stage={s.id} />
                 </span>
                 <span className="mt-1 block text-lg font-semibold tracking-[-0.02em]">
-                  {count(data.stages[s.id] ?? 0)} <span className="text-sm font-normal text-muted">{share(data.stages[s.id] ?? 0)}%</span>
+                  {count(data.stages[s.id] ?? 0)} <span className="text-sm font-normal text-muted">{share(data.stages[s.id] ?? 0, data.total)}</span>
                 </span>
               </Link>
             </li>
@@ -65,19 +66,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-xl font-semibold tracking-[-0.025em]">Growth</h2>
-        <nav aria-label="Period" className="flex max-w-full overflow-x-auto rounded-full border border-line bg-white p-1">
-          {(Object.keys(PERIODS) as PeriodId[]).map((id) => (
-            <Link
-              key={id}
-              href={id === "30d" ? "/admin" : `/admin?period=${id}`}
-              scroll={false}
-              aria-current={id === period ? "true" : undefined}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${id === period ? "bg-cobalt text-white" : "text-muted hover:text-fg"}`}
-            >
-              {PERIODS[id].label}
-            </Link>
-          ))}
-        </nav>
+        <PeriodNav period={period} page="/admin" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -87,13 +76,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </h3>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
             <span className="text-4xl font-semibold tracking-[-0.04em]">{count(data.inPeriod)}</span>
-            {change !== null && (
-              <span className="text-sm text-muted">
-                <span className="font-medium text-fg">{change === 0 ? "No change" : `${change > 0 ? "Up" : "Down"} ${count(Math.abs(change))}%`}</span> on the {PERIODS[period].label} before
-              </span>
-            )}
+            <span className="text-sm text-muted">
+              <Change now={data.inPeriod} before={data.before} than={PERIODS[period].label} />
+            </span>
           </p>
-          <SignupChart series={data.series} period={period} />
+          <ColumnChart series={data.series} period={period} one="sign-up" />
         </section>
 
         <section aria-labelledby="where" className="ad-card p-5 md:p-6">
@@ -101,29 +88,20 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             Where they’re joining from
           </h3>
           {data.topCountries.length ? (
-            <ol className="mt-5 space-y-4">
-              {data.topCountries.map((c) => (
-                <li key={c.country}>
-                  <Link href={`/admin/signups${filtersToQuery({ country: c.country })}`} className="group block">
-                    <span className="flex justify-between gap-4 text-sm">
-                      <span className="truncate group-hover:text-cobalt">{c.country}</span>
-                      <span className="tabular-nums text-muted">{count(c.total)}</span>
-                    </span>
-                    <i aria-hidden className="mt-1.5 block h-1.5 rounded-r-[3px] bg-cornflower" style={{ width: `${Math.max(1.5, (c.total / most) * 100)}%` }} />
-                  </Link>
-                </li>
-              ))}
-              {data.otherCountries > 0 && (
-                <li className="flex justify-between text-sm text-muted">
-                  Everywhere else <span className="tabular-nums">{count(data.otherCountries)}</span>
-                </li>
-              )}
-            </ol>
+            <BarList
+              items={data.topCountries.map((c) => ({ label: c.country, total: c.total, href: `/admin/signups${filtersToQuery({ country: c.country })}` }))}
+              others={data.otherCountries}
+              rest="Everywhere else"
+            />
           ) : (
             <p className="mt-4 text-muted">No sign-ups in this period.</p>
           )}
         </section>
       </div>
+
+      <Suspense key={period} fallback={<p className="ad-card mt-4 p-5 text-muted md:p-6">Getting the visitor numbers…</p>}>
+        <Visitors period={period} owner={admin.role === "owner"} />
+      </Suspense>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section aria-labelledby="latest" className="ad-card p-5 md:p-6">
@@ -163,29 +141,56 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   );
 }
 
-function Figure({ label, value, href }: { label: string; value: number; href?: string }) {
-  const inside = (
-    <>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-3xl font-semibold tracking-[-0.035em] md:text-4xl">{count(value)}</dd>
-    </>
-  );
+/** The website's traffic in brief. It loads after the rest, so a slow answer from Vercel holds nothing up. */
+async function Visitors({ period, owner }: { period: PeriodId; owner: boolean }) {
+  const { data, trouble } = await getTraffic(period);
+  const more = `/admin/analytics${period === "30d" ? "" : `?period=${period}`}`;
+  if (trouble === "setup" && !owner) return null;
   return (
-    <div className={`ad-card relative p-5 md:p-6 ${href ? "transition-colors hover:border-cobalt" : ""}`}>
-      {inside}
-      {href && <Link href={href} className="absolute inset-0 rounded-[18px]" aria-label={`See ${label.toLowerCase()}`} />}
+    <section aria-labelledby="visitors" className="ad-card mt-4 p-5 md:p-6">
+      <SectionTop id="visitors" title={`Website visitors in the last ${PERIODS[period].label}`} href={more} more={trouble === "setup" ? "Set up" : "See analytics"} />
+      {data ? (
+        <div className="grid gap-x-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-5 lg:block lg:space-y-5">
+            <Small label="Visitors" value={count(data.now.visitors)} note={data.before && <Change now={data.now.visitors} before={data.before.visitors} than={PERIODS[period].label} />} />
+            <Small label="Page views" value={count(data.now.pageviews)} />
+            <Small label="Visitors who joined" value={data.now.visitors ? share(data.joined, data.now.visitors) : "0%"} />
+          </dl>
+          <ColumnChart series={data.series} period={period} one="visitor" />
+        </div>
+      ) : (
+        <p className="mt-3 text-muted">
+          {trouble === "setup"
+            ? "Visits are counted by Vercel. Connect it once to see them here."
+            : trouble === "token"
+              ? "Vercel didn’t accept the access token."
+              : trouble === "plan"
+                ? "Your Vercel plan doesn’t keep visits that far back. Pick a shorter period."
+                : "Vercel didn’t send the numbers. Reload the page to try again."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Small({ label, value, note }: { label: string; value: string; note?: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-0.5 text-2xl font-semibold tracking-[-0.03em]">{value}</dd>
+      {note && <dd className="mt-0.5 text-sm text-muted">{note}</dd>}
     </div>
   );
 }
 
-function SectionTop({ id, title, href }: { id: string; title: string; href: string }) {
+function SectionTop({ id, title, href, more = "See all" }: { id: string; title: string; href: string; more?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <h2 id={id} className="ad-title">
         {title}
       </h2>
       <Link href={href} className="text-sm font-medium text-cobalt hover:underline">
-        See all
+        {more}
       </Link>
     </div>
   );

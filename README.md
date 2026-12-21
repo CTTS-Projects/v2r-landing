@@ -25,6 +25,7 @@ The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/mood
 3. **Add the owner's sign-in.** Under **Settings → Environment Variables**, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more).
 4. **Redeploy**, so the new settings take effect. Until then, `/admin` shows a "Finish setting up" list of whatever is missing instead of the sign-in form.
 5. Open `/admin` and sign in. If something is still missing, the page says what.
+6. **Connect the visitor numbers.** Turn on **Analytics** in the project. Then create a [Vercel access token](https://vercel.com/account/tokens) whose scope is this project only, add it as `ANALYTICS_TOKEN` (marked as sensitive), and redeploy.
 
 **Supabase instead of Neon?** Create it from the same **Storage** tab. It sets `POSTGRES_URL`, which the site also reads. If you paste an address by hand, use the one called "Transaction pooler": the direct one doesn't work from Vercel. Then change "Neon" to "Supabase" in the privacy notice, in `src/lib/content.ts`.
 
@@ -42,7 +43,8 @@ The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), the saving is in 
 
 | Page | What it does |
 | --- | --- |
-| Overview | Totals, how far people have got, growth by day, week or month, and where they're joining from |
+| Overview | Totals, how far people have got, sign-ups and website visitors by day, week or month, and where they're joining from |
+| Analytics | Visitors, page views, the share of visitors who join, and the top pages, sources, countries, devices and browsers |
 | Sign-ups | Search, filter and sort. Open someone to contact them, change their stage, keep notes or delete them. Tick several to do it in bulk, copy their emails or download them |
 | Activity | Who changed, downloaded or deleted what, and when |
 | Team | The owner adds people as managers or viewers, resets their passwords and removes them |
@@ -55,6 +57,10 @@ The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), the saving is in 
 | Viewer | Look, but not change or download |
 
 Every page, action and download checks who is asking in [`src/lib/admin/session.ts`](src/lib/admin/session.ts). Team passwords are stored hashed, sessions last seven days and can be ended from the Account page, and repeated wrong passwords are blocked for 15 minutes. Deleting someone erases them from the database, and the activity log never holds their details.
+
+### Visitor numbers
+
+Vercel Web Analytics counts visits to the public site, without cookies. It isn't loaded in the admin, so the team's work there isn't counted. The admin reads the totals back through [Vercel's API](https://vercel.com/docs/analytics/web-analytics-api) in [`src/lib/admin/analytics.ts`](src/lib/admin/analytics.ts), and reuses each answer for five minutes. If `ANALYTICS_TOKEN` is missing or has expired, the Analytics page explains what to do and the rest of the admin carries on. How far back it can look depends on the Vercel plan: one month on the free one.
 
 ## Pages
 
