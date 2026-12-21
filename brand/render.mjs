@@ -36,7 +36,7 @@ for (const d of ["social", "print", "logo"]) mkdirSync(join(pub, d), { recursive
 // Screen pieces at their exact pixel size; print previews at 2x.
 const one = await open("materials.html", 1);
 for (const id of SCREEN) await (await one.$(`#${id}`)).screenshot({ path: join(pub, "social", `v2r-${id}.png`) });
-for (const id of ["opengraph-image", "apple-icon"]) await (await one.$(`#${id}`)).screenshot({ path: join(here, "../src/app", `${id}.png`) });
+for (const [id, file] of [["opengraph-image", "(site)/opengraph-image.png"], ["apple-icon", "apple-icon.png"]]) await (await one.$(`#${id}`)).screenshot({ path: join(here, "../src/app", file) });
 await one.close();
 
 const two = await open("materials.html", 2);

@@ -63,6 +63,9 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name}
         </span>
         <span>Powered by {site.poweredBy}</span>
+        <PageLink href="/privacy" className="transition-colors hover:text-white">
+          Privacy
+        </PageLink>
       </div>
 
       <svg aria-hidden viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`} className="ft-mark container-x relative z-[2] block h-auto select-none pb-[3vw] pt-12">

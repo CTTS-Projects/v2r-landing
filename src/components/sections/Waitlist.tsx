@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { checkDetails, clean, splitPhone, type Country, type WaitlistErrors, type WaitlistField } from "@/lib/waitlist";
 import { ContourField, ContourSphere } from "../Engraved";
 import { Magnetic } from "../Magnetic";
+import { PageLink } from "../PageLink";
 
 const FIELDS: WaitlistField[] = ["name", "email", "phone"];
 const FALLBACK = "GB";
@@ -222,11 +223,15 @@ export function Waitlist({ countries }: { countries: Country[] }) {
                 </button>
               </Magnetic>
 
-              <p
-                aria-live="polite"
-                className={`min-h-5 text-center text-sm sm:col-span-2 ${message ? "font-medium text-[#c8243f]" : "text-muted"}`}
-              >
-                {message || "We’ll only use these to contact you about early access."}
+              <p aria-live="polite" className={message ? "text-center text-sm font-medium text-[#c8243f] sm:col-span-2" : "sr-only"}>
+                {message}
+              </p>
+              <p className="text-center text-sm text-muted sm:col-span-2">
+                We’ll only use these to contact you about early access. Read our{" "}
+                <PageLink href="/privacy" className="text-fg underline decoration-line underline-offset-4 transition-colors hover:text-cobalt hover:decoration-cobalt">
+                  privacy notice
+                </PageLink>
+                .
               </p>
             </form>
           )}

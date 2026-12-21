@@ -18,19 +18,43 @@ All text lives in [`src/lib/content.ts`](src/lib/content.ts): headlines, journey
 
 The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/moods.ts`](src/lib/moods.ts). The matcher is a keyword lookup that runs in the browser. Swap `matchMood()` for a real model call when the product API exists.
 
+## Setting up on Vercel
+
+1. **Import** the GitHub repository at <https://vercel.com/new>.
+2. **Add the database.** In the project, open **Storage**, create a **Neon** Postgres database and connect it. That sets `DATABASE_URL`. The tables are created the first time they're needed.
+3. **Add the owner's sign-in.** Under **Settings → Environment Variables**, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more).
+4. **Redeploy**, so the new settings take effect.
+5. Open `/admin` and sign in. If something is still missing, the page says what.
+
+Any Postgres database works. The privacy notice names Vercel and Neon, so update it if you use others.
+
+To run the site on your own computer with the same database, use `npx vercel link`, then `npx vercel env pull .env.local`. Sign-ups you make there go on the real list.
+
 ## Waitlist
 
-The form asks for a full name, an email address and a phone number with its country code. The server action in [`src/app/actions.ts`](src/app/actions.ts) checks all three, including whether the number is valid for that country, then saves the sign-up:
+The form asks for a full name, an email address and a phone number with its country code. The server action in [`src/app/actions.ts`](src/app/actions.ts) checks all three, including whether the number is valid for that country, then saves the sign-up to the database. Visitors only see "You're on the list" once it has been saved. The same email and number twice is kept once.
 
-| Set-up | Where sign-ups go |
+The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), the saving is in [`src/lib/waitlist-server.ts`](src/lib/waitlist-server.ts), and the tables are in [`src/lib/db.ts`](src/lib/db.ts).
+
+## Admin
+
+`/admin` is for the team. It isn't linked from the site and is kept out of search.
+
+| Page | What it does |
 | --- | --- |
-| `WAITLIST_WEBHOOK_URL` is set | Sent there as JSON: `{ name, email, phone, country, at }`. The [Google Sheet script](integrations/google-sheet/README.md) is ready to use. |
-| Not set, on your own computer | Added to `.data/waitlist.csv`, which Git ignores |
-| Not set, on Vercel or Netlify | Nowhere. The form shows an error rather than losing the sign-up |
+| Overview | Totals, how far people have got, growth by day, week or month, and where they're joining from |
+| Sign-ups | Search, filter and sort. Open someone to contact them, change their stage, keep notes or delete them. Tick several to do it in bulk, copy their emails or download them |
+| Activity | Who changed, downloaded or deleted what, and when |
+| Team | The owner adds people as managers or viewers, resets their passwords and removes them |
+| Account | Change your password, and sign out other devices |
 
-Visitors only see "You're on the list" once their details are saved. Someone who sends the same email and number twice is kept once.
+| Role | Can |
+| --- | --- |
+| Owner | Everything. Set by `ADMIN_EMAIL` and `ADMIN_PASSWORD`, so there's always a way in |
+| Manager | Update, download and delete sign-ups |
+| Viewer | Look, but not change or download |
 
-The rules are in [`src/lib/waitlist.ts`](src/lib/waitlist.ts), and the saving is in [`src/lib/waitlist-server.ts`](src/lib/waitlist-server.ts).
+Every page, action and download checks who is asking in [`src/lib/admin/session.ts`](src/lib/admin/session.ts). Team passwords are stored hashed, sessions last seven days and can be ended from the Account page, and repeated wrong passwords are blocked for 15 minutes. Deleting someone erases them from the database, and the activity log never holds their details.
 
 ## Pages
 
@@ -41,9 +65,10 @@ The home page carries one idea per section. Detail belongs on the other pages.
 | `/` | The story: hero, gallery, the gap, how it works, step inside, the platform by name, why us, waitlist |
 | `/platform` | The five disciplines described, and who it's for, by audience (`/platform#education` opens that tab) |
 | `/about` | Vision, purpose, philosophy, what V2R helps with, where it works, photo credits |
+| `/privacy` | What the site collects and why. The text is in `content.ts`; keep it true to what the site does |
 | `/brand` | Brand kit with downloads. Not linked from the site, and kept out of search |
 
-Every page except `/brand` sits inside `components/Shell.tsx` (navigation, footer, scroll behaviour). Use `PageLink` for internal links: it scrolls smoothly within a page and navigates between pages.
+Every public page except `/brand` sits inside `components/Shell.tsx` (navigation, footer, scroll behaviour). The public pages are in `src/app/(site)` and the admin is in `src/app/(admin)`, each with its own layout. Use `PageLink` for internal links: it scrolls smoothly within a page and navigates between pages.
 
 ### Home page sections
 

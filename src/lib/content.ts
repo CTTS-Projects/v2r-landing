@@ -292,3 +292,70 @@ export const vision = {
     "Global opportunities",
   ],
 };
+
+/**
+ * The privacy notice. It describes what the site really does, so change it whenever the site
+ * starts collecting something new, uses a new supplier or adds analytics.
+ */
+export const privacy = {
+  updated: "21 December 2026",
+  intro: "We collect as little as we can, use it only to tell you about early access, and delete it when you ask.",
+  sections: [
+    {
+      title: "Who we are",
+      body: [`${site.name} (“V2R”, “we”) runs this website and decides how the details you give us are used. For anything about your privacy, email ${site.contactEmail}.`],
+    },
+    {
+      title: "What we collect",
+      body: ["When you join the waitlist, we keep:"],
+      list: [
+        "your full name",
+        "your email address",
+        "your phone number and the country it belongs to",
+        "the date you joined, and notes we make when we’re in touch with you",
+      ],
+      after: [
+        "To stop automated sign-ups, we also keep a scrambled version of your IP address for a short time. It can’t be read back, and it isn’t linked to your details.",
+        "Anything you type into the “vision” box on the home page stays in your browser. We never see it.",
+      ],
+    },
+    {
+      title: "What we use it for",
+      body: [
+        "We use your details only to contact you about early access to V2R, by email, phone or message. You asked to hear from us by joining, and that’s our reason for holding them.",
+        "We don’t sell your details, share them with advertisers, or use them to make automated decisions about you.",
+      ],
+    },
+    {
+      title: "Who can see it",
+      body: ["Only the people on our team who look after the waitlist can see your details. Two companies store or carry them for us, and may do so outside your country:"],
+      list: ["Vercel, which hosts this website and keeps short-term technical logs such as IP addresses", "Neon, which hosts the database the waitlist is kept in"],
+    },
+    {
+      title: "How long we keep it",
+      body: ["We keep your details while the waitlist is running. When early access ends we delete them, unless you’ve started using V2R by then. You can ask us to delete them sooner at any time."],
+    },
+    {
+      title: "Cookies",
+      body: [
+        "This website sets no advertising or tracking cookies and has no analytics. While you visit, your browser remembers that you’ve seen the opening animation, so it doesn’t play twice. That’s forgotten when you close the tab.",
+        "Our own team’s sign-in page uses one cookie to keep them signed in.",
+      ],
+    },
+    {
+      title: "Your choices",
+      body: [`Email ${site.contactEmail} and we’ll do any of these for you, free of charge:`],
+      list: [
+        "send you a copy of the details we hold",
+        "correct anything that’s wrong",
+        "delete your details and take you off the waitlist",
+        "stop contacting you",
+      ],
+      after: ["We’ll reply within one month. If you’re unhappy with how we handle it, you can complain to the data protection authority in your country."],
+    },
+    {
+      title: "Changes to this notice",
+      body: ["If we change how we use your details, we’ll update this page and the date at the top. If the change is a big one, we’ll tell everyone on the waitlist first."],
+    },
+  ] as { title: string; body: string[]; list?: string[]; after?: string[] }[],
+};

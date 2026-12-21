@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/lib/content";
+import { fontClass } from "@/lib/fonts";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Cursor } from "@/components/Cursor";
 import { Intro } from "@/components/Intro";
 import { Atmosphere } from "@/components/Engraved";
-import "./globals.css";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+import "../globals.css";
 
 /**
  * Public origin for absolute URLs (share image, canonical). Set NEXT_PUBLIC_SITE_URL once the
@@ -50,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`is-loading ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-GB" className={`is-loading ${fontClass}`} suppressHydrationWarning>
       <body data-tone="azure">
         <noscript>
           <style>{`html.is-loading,html.is-loading body{overflow:auto}.intro{display:none!important}.hero-reveal,.hero-line>span{opacity:1!important;transform:none!important}`}</style>

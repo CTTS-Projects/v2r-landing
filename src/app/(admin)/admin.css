@@ -1,0 +1,159 @@
+/* The admin: the site's colours and type, without its motion. White cards on mist, hairlines,
+   and one strong blue for whatever you can act on. */
+
+.ad {
+  min-height: 100svh;
+  background: var(--color-mist);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ad main { overflow-x: visible; }
+
+.ad-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+}
+.ad-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ───────── Controls ───────── */
+
+.ad-input,
+.ad-select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid rgb(8 14 34 / 0.24);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0.55rem 0.9rem;
+  font-size: 1rem;
+  color: var(--fg);
+  transition: border-color 0.2s;
+}
+.ad-input::placeholder { color: rgb(59 71 104 / 0.75); }
+.ad-input:hover,
+.ad-select:hover { border-color: rgb(10 65 201 / 0.55); }
+.ad-input:focus-visible,
+.ad-select:focus-visible {
+  border-color: var(--color-cobalt);
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: -1px;
+}
+textarea.ad-input { resize: vertical; line-height: 1.55; }
+.ad-select {
+  appearance: none;
+  padding-right: 2.2rem;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%233b4768' stroke-width='1.5'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 10px;
+  cursor: pointer;
+}
+.ad-small {
+  min-height: 2.25rem;
+  border-radius: 10px;
+  padding-block: 0.3rem;
+  font-size: 0.875rem;
+}
+/* 16px on phones, so they don't zoom in when a field is tapped. */
+@media (max-width: 767px) {
+  .ad-small { min-height: 2.75rem; font-size: 1rem; }
+}
+
+.ad-btn {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(8 14 34 / 0.2);
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0.4rem 1.05rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  white-space: nowrap;
+  color: var(--fg);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.ad-btn:hover { border-color: var(--color-cobalt); color: var(--color-cobalt); }
+.ad-btn:disabled { opacity: 0.55; pointer-events: none; }
+.ad-btn.is-main { border-color: var(--color-cobalt); background: var(--color-cobalt); color: #ffffff; }
+.ad-btn.is-main:hover { border-color: var(--color-sapphire); background: var(--color-sapphire); }
+.ad-btn.is-danger { color: #b01b33; }
+.ad-btn.is-danger:hover { border-color: #b01b33; background: #fdf2f4; }
+.ad-btn.is-danger-main { border-color: #b01b33; background: #b01b33; color: #ffffff; }
+.ad-btn.is-danger-main:hover { border-color: #8f1529; background: #8f1529; }
+
+.ad-check {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-cobalt);
+  cursor: pointer;
+}
+
+/* ───────── Tables ───────── */
+
+.ad-table { width: 100%; border-collapse: collapse; }
+.ad-table th {
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.ad-table td {
+  border-bottom: 1px solid rgb(8 14 34 / 0.08);
+  padding: 0.7rem 0.75rem;
+  vertical-align: middle;
+}
+.ad-table tbody tr:last-child td { border-bottom: 0; }
+.ad-table tbody tr:hover { background: rgb(244 247 255 / 0.8); }
+.ad-table tbody tr[data-on="true"] { background: var(--color-ice); }
+
+/* ───────── Dialogs: a side panel for a person, a small box for a question ───────── */
+
+.ad dialog { color: var(--fg); }
+.ad dialog::backdrop { background: rgb(4 15 59 / 0.4); }
+.ad-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(30rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #ffffff;
+}
+.ad-panel[open] { animation: ad-slide 0.35s var(--ease-out-expo); }
+@keyframes ad-slide { from { transform: translateX(2.5rem); opacity: 0; } }
+.ad-ask {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+}
+.ad-ask[open] { animation: ad-rise 0.25s var(--ease-out-expo); }
+@keyframes ad-rise { from { transform: translateY(0.75rem); opacity: 0; } }
+
+/* ───────── Column chart ───────── */
+
+.ad-col { position: relative; display: flex; height: 100%; flex: 1 1 0; align-items: flex-end; justify-content: center; }
+.ad-col > i {
+  display: block;
+  width: min(24px, calc(100% - 2px));
+  border-radius: 4px 4px 0 0;
+  background: var(--color-cornflower);
+  transition: background-color 0.15s;
+}
+.ad-col[data-on="true"] > i { background: var(--color-sapphire); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-panel[open], .ad-ask[open] { animation: none; }
+}
