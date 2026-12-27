@@ -19,11 +19,8 @@ export const site = {
   description:
     "Vision to Reality is an AI-powered personal transformation platform. Describe a goal, a dream or a meditative intention, step inside it in immersive virtual reality, and let personalised AI coaching move you toward it.",
   url: "https://vision2realityglobe.com",
-  // Taken from the previous site. Confirm this is the inbox you want public.
-  contactEmail: "support@vision2reality.com",
-  /** For account deletion, privacy and terms. */
-  accountEmail: "info@vision2realityglobe.com",
-  poweredBy: "GO Global Ecosystem",
+  contactEmail: "info@vision2realityglobe.com",
+  poweredBy: "CTTS",
 };
 
 export const nav = [
@@ -309,7 +306,7 @@ export const legalNav = [
 ];
 
 /** The address on the three legal pages. In their copy, [label](address) becomes a link. */
-const mail = `[${site.accountEmail}](mailto:${site.accountEmail})`;
+const mail = `[${site.contactEmail}](mailto:${site.contactEmail})`;
 
 /**
  * The privacy policy. It describes what the site and V2R accounts really do, so change it whenever
@@ -513,7 +510,7 @@ export const deleteAccount: LegalDoc = {
     {
       title: "How to request deletion",
       steps: [
-        `Email us at [${site.accountEmail}](mailto:${site.accountEmail}?subject=Delete%20My%20Account) from the email address linked to your V2R account.`,
+        `Email us at [${site.contactEmail}](mailto:${site.contactEmail}?subject=Delete%20My%20Account) from the email address linked to your V2R account.`,
         "Use the subject line “Delete My Account”.",
         "We will verify your request and delete your account within 30 days.",
       ],
