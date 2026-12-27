@@ -230,7 +230,7 @@ export function Waitlist({ countries }: { countries: Country[] }) {
               <p className="text-center text-sm text-muted sm:col-span-2">
                 We’ll only use these to contact you about early access. Read our{" "}
                 <PageLink href="/privacy" className="text-fg underline decoration-line underline-offset-4 transition-colors hover:text-cobalt hover:decoration-cobalt">
-                  privacy notice
+                  privacy policy
                 </PageLink>
                 .
               </p>

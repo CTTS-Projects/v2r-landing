@@ -146,7 +146,7 @@ const countryName = (code: string) => {
     return "Unknown";
   }
 };
-const PAGES: Record<string, string> = { "/": "Home", "/platform": "Platform", "/about": "About", "/privacy": "Privacy", "/brand": "Brand kit" };
+const PAGES: Record<string, string> = { "/": "Home", "/platform": "Platform", "/about": "About", "/privacy": "Privacy", "/terms": "Terms", "/delete-account": "Delete account", "/brand": "Brand kit" };
 const DEVICES: Record<string, string> = { desktop: "Computer", mobile: "Phone", tablet: "Tablet" };
 
 export const getAnalytics = (period: PeriodId) =>

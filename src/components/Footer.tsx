@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { BLUES, WORDMARK } from "@/lib/brand";
-import { nav, site } from "@/lib/content";
+import { legalNav, nav, site } from "@/lib/content";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { LogoMark, Wordmark } from "./Logo";
 import { PageLink } from "./PageLink";
@@ -63,9 +63,17 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name}
         </span>
         <span>Powered by {site.poweredBy}</span>
-        <PageLink href="/privacy" className="transition-colors hover:text-white">
-          Privacy
-        </PageLink>
+        <nav aria-label="Legal">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {legalNav.map((n) => (
+              <li key={n.href}>
+                <PageLink href={n.href} className="transition-colors hover:text-white">
+                  {n.label}
+                </PageLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
       <svg aria-hidden viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`} className="ft-mark container-x relative z-[2] block h-auto select-none pb-[3vw] pt-12">

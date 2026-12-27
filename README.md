@@ -27,7 +27,7 @@ The hero prompt's "moods" (scene names, colours, keywords) are in [`src/lib/mood
 5. Open `/admin` and sign in. If something is still missing, the page says what.
 6. **Connect the visitor numbers.** Turn on **Analytics** in the project. Then create a [Vercel access token](https://vercel.com/account/tokens) whose scope is this project only, add it as `ANALYTICS_TOKEN` (marked as sensitive), and redeploy.
 
-**Supabase instead of Neon?** Create it from the same **Storage** tab. It sets `POSTGRES_URL`, which the site also reads. If you paste an address by hand, use the one called "Transaction pooler": the direct one doesn't work from Vercel. Then change "Neon" to "Supabase" in the privacy notice, in `src/lib/content.ts`.
+**Supabase instead of Neon?** Create it from the same **Storage** tab. It sets `POSTGRES_URL`, which the site also reads. If you paste an address by hand, use the one called "Transaction pooler": the direct one doesn't work from Vercel. Then change "Neon" to "Supabase" in the privacy policy, in `src/lib/content.ts`.
 
 To run the site on your own computer with the same database, use `npx vercel link`, then `npx vercel env pull .env.local`. Sign-ups you make there go on the real list.
 
@@ -71,10 +71,12 @@ The home page carries one idea per section. Detail belongs on the other pages.
 | `/` | The story: hero, gallery, the gap, how it works, step inside, the platform by name, why us, waitlist |
 | `/platform` | The five disciplines described, and who it's for, by audience (`/platform#education` opens that tab) |
 | `/about` | Vision, purpose, philosophy, what V2R helps with, where it works, photo credits |
-| `/privacy` | What the site collects and why. The text is in `content.ts`; keep it true to what the site does |
+| `/privacy` | Privacy policy: what the site and V2R accounts collect, and why. Keep it true to what they do |
+| `/terms` | Terms of use |
+| `/delete-account` | How to have a V2R account deleted. This is the address to give the app stores |
 | `/brand` | Brand kit with downloads. Not linked from the site, and kept out of search |
 
-Every public page except `/brand` sits inside `components/Shell.tsx` (navigation, footer, scroll behaviour). The public pages are in `src/app/(site)` and the admin is in `src/app/(admin)`, each with its own layout. Use `PageLink` for internal links: it scrolls smoothly within a page and navigates between pages.
+Every public page except `/brand` sits inside `components/Shell.tsx` (navigation, footer, scroll behaviour). The public pages are in `src/app/(site)` and the admin is in `src/app/(admin)`, each with its own layout. The privacy, terms and account deletion pages share `components/LegalPage.tsx`, and their text is in `content.ts`. Use `PageLink` for internal links: it scrolls smoothly within a page and navigates between pages.
 
 ### Home page sections
 

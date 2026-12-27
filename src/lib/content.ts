@@ -21,6 +21,8 @@ export const site = {
   url: "https://vision2realityglobe.com",
   // Taken from the previous site. Confirm this is the inbox you want public.
   contactEmail: "support@vision2reality.com",
+  /** For account deletion, privacy and terms. */
+  accountEmail: "info@vision2realityglobe.com",
   poweredBy: "GO Global Ecosystem",
 };
 
@@ -293,20 +295,38 @@ export const vision = {
   ],
 };
 
+export type LegalDoc = {
+  updated?: string;
+  intro: string;
+  sections: { title: string; body?: string[]; steps?: string[]; list?: string[]; after?: string[] }[];
+};
+
+/** Privacy, terms and account deletion, linked at the foot of every page. */
+export const legalNav = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Delete account", href: "/delete-account" },
+];
+
+/** The address on the three legal pages. In their copy, [label](address) becomes a link. */
+const mail = `[${site.accountEmail}](mailto:${site.accountEmail})`;
+
 /**
- * The privacy notice. It describes what the site really does, so change it whenever the site
- * starts collecting something new, uses a new supplier or adds analytics.
+ * The privacy policy. It describes what the site and V2R accounts really do, so change it whenever
+ * either starts collecting something new, uses a new supplier or adds analytics.
  */
-export const privacy = {
-  updated: "21 December 2026",
-  intro: "We collect as little as we can, use it only to tell you about early access, and delete it when you ask.",
+export const privacy: LegalDoc = {
+  updated: "27 December 2026",
+  intro: "We collect as little as we can, use it only to run V2R and tell you about early access, and delete it when you ask.",
   sections: [
     {
       title: "Who we are",
-      body: [`${site.name} (“V2R”, “we”) runs this website and decides how the details you give us are used. For anything about your privacy, email ${site.contactEmail}.`],
+      body: [
+        `${site.name} (“Vision2Reality”, “V2R”, “we”) runs this website and V2R accounts, and decides how the details you give us are used. This policy covers both. For anything about your privacy, email ${mail}.`,
+      ],
     },
     {
-      title: "What we collect",
+      title: "What we collect on this website",
       body: ["When you join the waitlist, we keep:"],
       list: [
         "your full name",
@@ -320,43 +340,195 @@ export const privacy = {
       ],
     },
     {
+      title: "What we collect with an account",
+      body: ["When you have a V2R account, we keep:"],
+      list: ["your profile: your name and email address", "your saved sessions", "the experiences you create, including the words you describe them with"],
+      after: ["A goal or a dream can be personal. Share only what you’re comfortable with us keeping."],
+    },
+    {
       title: "What we use it for",
       body: [
-        "We use your details only to contact you about early access to V2R, by email, phone or message. You asked to hear from us by joining, and that’s our reason for holding them.",
-        "We don’t sell your details, share them with advertisers, or use them to make automated decisions about you.",
+        "We use your waitlist details only to contact you about early access to V2R, by email, phone or message. You asked to hear from us by joining, and that’s our reason for holding them.",
+        "We use your account details to give you the service you signed up for: to run your account, create the experiences you ask for, keep your sessions for you and reply when you write to us. We also use them to keep V2R secure and prevent fraud.",
+        "V2R uses AI to turn what you describe into an experience and to personalise your coaching, so the words you give it are processed by AI systems.",
+        "We don’t sell your details, share them with advertisers, or use them to make automated decisions that have a legal or similarly serious effect on you.",
       ],
     },
     {
       title: "Who can see it",
-      body: ["Only the people on our team who look after the waitlist can see your details. Two companies store or carry them for us, and may do so outside your country:"],
+      body: ["Only the people on our team who need your details to do their work can see them. Two companies store or carry the website’s details for us, and may do so outside your country:"],
       list: ["Vercel, which hosts this website, counts visits to it and keeps short-term technical logs such as IP addresses", "Neon, which hosts the database the waitlist is kept in"],
+      after: [
+        "Other companies may host V2R accounts or supply the AI behind them. They may use your details only to do that work for us.",
+        "We may also have to share details when the law requires it.",
+      ],
+    },
+    {
+      title: "How we protect it",
+      body: [
+        "Your details travel to this website and on to our database over encrypted connections, and only signed-in members of our team can open the waitlist.",
+        "No system is perfectly secure. If something goes wrong that puts you at risk, we’ll tell you, and the authorities where the law requires it.",
+      ],
     },
     {
       title: "How long we keep it",
-      body: ["We keep your details while the waitlist is running. When early access ends we delete them, unless you’ve started using V2R by then. You can ask us to delete them sooner at any time."],
+      body: [
+        "We keep your waitlist details while the waitlist is running. When early access ends we delete them, unless you’ve started using V2R by then. You can ask us to delete them sooner at any time.",
+        "We keep your account details for as long as you have an account. When you ask us to delete it, we do so within 30 days, along with your profile, saved sessions and created experiences. See [how to delete your account](/delete-account).",
+        "We may keep limited records required for legal, security or fraud-prevention purposes, only for the minimum period required by law. After that, we delete them too.",
+      ],
     },
     {
       title: "Cookies and counting visits",
       body: [
-        "We count visits with Vercel Web Analytics, to learn which pages people find useful. It notes the page, the site you came from, your rough location (such as your city), and your type of device and browser. It uses no cookies, forgets who’s who within a day, and is never linked to your name, your IP address or your place on the waitlist.",
+        "We count visits to this website with Vercel Web Analytics, to learn which pages people find useful. It notes the page, the site you came from, your rough location (such as your city), and your type of device and browser. It uses no cookies, forgets who’s who within a day, and is never linked to your name, your IP address or your place on the waitlist.",
         "This website sets no advertising or tracking cookies. While you visit, your browser remembers that you’ve seen the opening animation, so it doesn’t play twice. That’s forgotten when you close the tab.",
         "Our own team’s sign-in page uses one cookie to keep them signed in.",
       ],
     },
     {
+      title: "Children",
+      body: [
+        `If you’re under 18, ask a parent or guardian to agree before you give us any details. If you think a child has given us details without that, email ${mail} and we’ll delete them.`,
+      ],
+    },
+    {
       title: "Your choices",
-      body: [`Email ${site.contactEmail} and we’ll do any of these for you, free of charge:`],
+      body: [`Email ${mail} and we’ll do any of these for you, free of charge:`],
       list: [
         "send you a copy of the details we hold",
         "correct anything that’s wrong",
         "delete your details and take you off the waitlist",
+        "[delete your V2R account](/delete-account) and the data that goes with it",
         "stop contacting you",
       ],
       after: ["We’ll reply within one month. If you’re unhappy with how we handle it, you can complain to the data protection authority in your country."],
     },
     {
-      title: "Changes to this notice",
-      body: ["If we change how we use your details, we’ll update this page and the date at the top. If the change is a big one, we’ll tell everyone on the waitlist first."],
+      title: "Changes to this policy",
+      body: ["If we change how we use your details, we’ll update this page and the date at the top. If the change is a big one, we’ll first tell everyone it affects, on the waitlist or with an account."],
     },
-  ] as { title: string; body: string[]; list?: string[]; after?: string[] }[],
+  ],
+};
+
+/** The terms of use. They don't name a governing law yet: add it once the company's country is confirmed. */
+export const terms: LegalDoc = {
+  updated: "27 December 2026",
+  intro: "These terms apply when you use this website or a V2R account. By using either, you agree to them.",
+  sections: [
+    {
+      title: "Who we are",
+      body: [`${site.name} (“Vision2Reality”, “V2R”, “we”) runs this website and V2R accounts. If you have a question about these terms, email ${mail}.`],
+    },
+    {
+      title: "What V2R does",
+      body: [
+        "You describe a goal, a dream or a moment of calm. V2R uses AI to turn it into an experience you can step inside, with coaching and habit tracking to support it.",
+        "V2R is opening through early access. Features may change, and some described on this website may not be ready yet. Joining the waitlist doesn’t guarantee you a place or a date.",
+      ],
+    },
+    {
+      title: "Who can use it",
+      body: [
+        "You need to be old enough to agree to these terms where you live. If you’re under 18, a parent or guardian needs to agree to them for you.",
+        "If you use V2R for a school, company or other organisation, you confirm that you’re allowed to agree to these terms on its behalf.",
+      ],
+    },
+    {
+      title: "Your account",
+      body: [
+        `Give us accurate details, keep your sign-in details to yourself, and email ${mail} straight away if you think someone else has used your account.`,
+        "You can ask us to [delete your account](/delete-account) at any time.",
+      ],
+    },
+    {
+      title: "Using V2R fairly",
+      body: ["Please don’t use this website or V2R to:"],
+      list: [
+        "break the law, or harm, threaten or harass anyone",
+        "create content that is hateful, sexually exploitative or encourages violence or self-harm",
+        "copy someone’s likeness, or use their work or private details, without their permission",
+        "get into parts of the service that aren’t open to you, or disrupt it for others",
+        "copy, resell or take apart the service, unless we’ve agreed to it or the law allows it",
+      ],
+    },
+    {
+      title: "What you create",
+      body: [
+        "The words you give V2R stay yours. As far as the law allows, so do the experiences it makes from them for you.",
+        "You let us store and process both so that we can run V2R for you. That permission ends when they’re deleted, apart from the limited records described in our [privacy policy](/privacy).",
+        "AI can get things wrong, and may make something similar for someone else. Check anything important before you rely on it.",
+      ],
+    },
+    {
+      title: "Your wellbeing",
+      body: [
+        "V2R supports personal growth. It isn’t medical, psychological, legal or financial advice, and it doesn’t replace a professional. Results differ from person to person, and we can’t promise any particular one. If you’re in crisis or danger, contact your local emergency services.",
+        "When you use a VR headset:",
+      ],
+      list: [
+        "follow the headset maker’s safety and age guidance",
+        "clear the space around you, and never use it while driving or moving about",
+        "take breaks, and stop if you feel dizzy, sick or distressed",
+        "speak to a doctor first if you’re pregnant, or have epilepsy, a heart condition or another condition it could affect",
+      ],
+    },
+    {
+      title: "What belongs to us",
+      body: ["The V2R name, logo, design and software, and the content we provide, belong to us or to the people who license them to us. You’re welcome to use V2R as these terms allow, but that doesn’t give you ownership of any of it."],
+    },
+    {
+      title: "Paying for V2R",
+      body: ["This website and the waitlist are free. If we offer something you pay for, we’ll show you the price and any extra terms before you buy."],
+    },
+    {
+      title: "Ending your use",
+      body: [
+        "You can stop using V2R whenever you like. We may pause or close an account that seriously or repeatedly breaks these terms, puts others at risk, or that the law requires us to close. Where we can, we’ll tell you why and give you a chance to put it right first.",
+      ],
+    },
+    {
+      title: "Our responsibility to you",
+      body: [
+        "We work to keep V2R running well, but we can’t promise it will always be available or free of errors.",
+        "As far as the law allows, we aren’t responsible for losses that neither of us could reasonably have expected, or that come from using V2R in a way these terms don’t allow.",
+        "Nothing here limits any responsibility that the law doesn’t let us limit, or takes away the rights you have as a consumer where you live.",
+      ],
+    },
+    {
+      title: "If something goes wrong",
+      body: [`Email ${mail} first, and we’ll try to put it right with you. This doesn’t affect your right to go to court or to a consumer body where you live.`],
+    },
+    {
+      title: "Changes to these terms",
+      body: ["If we change these terms, we’ll update this page and the date at the top. If the change is a big one, we’ll tell everyone with an account before it applies."],
+    },
+  ],
+};
+
+/** The account deletion page. App stores link to it, so keep the address and the steps up to date. */
+export const deleteAccount: LegalDoc = {
+  intro: "You can request deletion of your Vision2Reality (V2R) account and its associated data at any time.",
+  sections: [
+    {
+      title: "How to request deletion",
+      steps: [
+        `Email us at [${site.accountEmail}](mailto:${site.accountEmail}?subject=Delete%20My%20Account) from the email address linked to your V2R account.`,
+        "Use the subject line “Delete My Account”.",
+        "We will verify your request and delete your account within 30 days.",
+      ],
+    },
+    {
+      title: "What data is deleted",
+      body: ["Your account and profile (name, email address), and your saved sessions and created experiences."],
+    },
+    {
+      title: "What may be retained",
+      body: ["Limited records required for legal, security, or fraud-prevention purposes, only for the minimum period required by law, after which they are deleted."],
+    },
+    {
+      title: "Questions?",
+      body: [`Contact ${mail}.`],
+    },
+  ],
 };
