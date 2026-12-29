@@ -11,6 +11,7 @@ export const getLenis = () => lenis;
 
 export function scrollToTarget(target: string | number | HTMLElement, offset = 0) {
   if (lenis) {
+    lenis.start(); // the mobile menu holds the page still, and a page held still ignores scrollTo
     lenis.scrollTo(target, { offset, duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) });
     return;
   }
